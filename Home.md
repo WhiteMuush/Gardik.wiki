@@ -34,10 +34,16 @@ Identity provider  ->  Employee directory  ->  Breach scan  ->  Alerts + Dashboa
 | [[Architecture]] | High-level design, request flow, directory layout |
 | [[Database Schema]] | Prisma models, enums, relations |
 | [[Breach Scanning]] | Scan engine, providers, severity, rate limits |
+| [[Risk Scoring]] | Company and per-employee risk scores, weights |
 | [[Directory Integrations]] | Entra ID, Google, LDAP, AWS, Okta connectors |
+| [[MFA Coverage]] | MFA enrollment detection and coverage gaps |
 | [[SCIM Provisioning]] | Inbound SCIM 2.0 push provisioning |
 | [[Dashboard and Widgets]] | Widget registry, presets, layout persistence |
-| [[Reports]] | Report sections, filters, CSV export |
+| [[Reports]] | Report sections, filters, CSV/PDF, scheduled delivery |
+| [[Exposure Register]] | GDPR exposure register and 72h workflow |
+| [[Notifications]] | Webhook, Slack, Teams, and email channels |
+| [[SIEM Integration]] | Alert export and push to SIEM/SOAR |
+| [[Remediation]] | Revoke sessions / force resets on the IdP |
 | [[API Reference]] | REST endpoints, auth, status codes |
 | [[Security]] | Encryption, auth, secret scanning, rate limiting |
 | [[Roles and Permissions]] | ADMIN vs VIEWER model |

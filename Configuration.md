@@ -21,9 +21,21 @@ Gardik is configured entirely through environment variables, loaded from
 | `EMAIL_FROM` | Sender for alert emails, e.g. `Gardik <alerts@yourdomain.com>`. |
 | `SEED_ADMIN_EMAIL` | Override the seeded admin email (default `admin@gardik.local`). |
 | `SEED_ADMIN_PASSWORD` | Override the seeded admin password (default `ChangeMe123!`). |
+| `CRON_SECRET` | Bearer token guarding `POST /api/cron`. Required to drive the scheduler (auto scan/sync, scheduled reports, SIEM push). |
 
 > **Email is all-or-nothing.** Both `RESEND_API_KEY` and `EMAIL_FROM` must be
 > set, otherwise notifications are skipped silently.
+
+## Scheduler
+
+Time-driven work (auto scan and sync, scheduled report delivery, SIEM push) is
+not a long-running daemon: an external scheduler POSTs `/api/cron` on a fixed
+interval, authenticated with `CRON_SECRET`. Each tick runs only the work that is
+due. See [[SIEM Integration]] and [[Reports]].
+
+```
+curl -X POST -H "authorization: Bearer $CRON_SECRET" https://host/api/cron
+```
 
 ## How keys are stored
 

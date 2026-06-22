@@ -15,6 +15,9 @@ erDiagram
   Company ||--o{ DirectoryConnection : has
   Company ||--o{ ApiCredential : has
   Company ||--o{ Webhook : has
+  Company ||--o{ RemediationAction : logs
+  Company ||--o{ ExposureRegisterEntry : records
+  Company ||--o{ ReportSchedule : schedules
   User ||--o| DashboardConfig : owns
   User ||--o{ DashboardPreset : authors
   Employee ||--o{ BreachRecord : has
@@ -27,7 +30,12 @@ erDiagram
 
 ### Company
 Tenant root. `domain` is unique. Owns every other tenant-scoped entity; all
-relations cascade on delete.
+relations cascade on delete. Also holds company-wide settings: `riskWeights`
+(JSON override, see [[Risk Scoring]]), `remediationEnabled` (default `false`,
+see [[Remediation]]), the SIEM pull token (`siemTokenEnc` / `siemTokenHint`) and
+push config (`siemPushUrlEnc` / `siemPushHint` / `siemPushFormat` /
+`siemPushSince`, see [[SIEM Integration]]), and the auto-scan cadence
+(`scanIntervalMinutes` / `lastScanAt`).
 
 ### User
 `email` unique, `hashedPassword` (bcrypt), `role` (`ADMIN` | `VIEWER`,
@@ -37,16 +45,20 @@ delete).
 
 ### Employee
 `@@unique([email, companyId])` so the same address can exist across tenants
-but is unique within one. Optional `department`. Linked to `BreachRecord`s and
-`Alert`s.
+but is unique within one. Optional `department`. Optional `mfaEnabled`
+(tri-state: `true` / `false` / `null` unknown, see [[MFA Coverage]]). Linked to
+`BreachRecord`s and `Alert`s.
 
 ### Breach
 `name` unique (used as the upsert key by the scan engine). `source`
-(`HIBP` | `MANUAL` | `DARK_WEB`), `breachDate`, `dataTypes` string array.
+(`HIBP` | `MANUAL` | `DARK_WEB` | `STEALER_LOG`), `breachDate`, `dataTypes`
+string array.
 
 ### BreachRecord
 Join between an `Employee` and a `Breach` with the `exposedData` for that
 specific match. `@@unique([employeeId, breachId])` prevents duplicate links.
+Stealer-log matches add `artifacts` (`ArtifactKind[]`) and optional infection
+metadata (`machineId`, `malwareFamily`, `capturedAt`). See [[Breach Scanning]].
 
 ### Alert
 Severity-scored event. `severity` (`CRITICAL` | `HIGH` | `MEDIUM` | `LOW`),
@@ -64,9 +76,30 @@ A breach-provider API key. `provider` (see `ApiProvider`), `encryptedKey`,
 `keyHint` (display-safe suffix), `status`, `lastUsedAt`.
 `@@unique([companyId, provider])`, so one key per provider per company.
 
+### SyncJob
+A retryable background directory-sync job, tied to a `DirectoryConnection`.
+`status` (`SyncJobStatus`), `attempts` / `maxAttempts` (default 3), `runAfter`
+for scheduling/backoff, plus `startedAt` / `finishedAt` / `lastError`. See
+[[Directory Integrations]].
+
 ### Webhook
-Outbound notification target. `encryptedUrl`, `urlHint` (host only),
-`minSeverity` (defaults `MEDIUM`), `enabled`.
+Outbound notification target. `channel` (`WEBHOOK` | `SLACK` | `TEAMS` |
+`EMAIL`, defaults `WEBHOOK`), `encryptedUrl` (URL or recipient address),
+`urlHint`, `minSeverity` (defaults `MEDIUM`), `enabled`. See [[Notifications]].
+
+### RemediationAction
+Append-only audit of remediation run against the directory. `action`
+(`RemediationType`), `status` (`SUCCESS` | `FAILED`), `target`, optional
+`detail`, `performedBy`, optional `employeeId` / `alertId`. See [[Remediation]].
+
+### ExposureRegisterEntry
+A GDPR exposure record. `title`, `detectedAt`, `status` (`RegisterStatus`),
+`affectedCount`, `dataCategories`, optional `assessment` and `notifiedAt`.
+Deadlines are computed, not stored. See [[Exposure Register]].
+
+### ReportSchedule
+A recurring report emailed to recipients. `frequency` (`ScheduleFrequency`),
+`recipients`, `sections`, `enabled`, `lastSentAt`. See [[Reports]].
 
 ### DashboardConfig / DashboardPreset
 Per-user live layout (`DashboardConfig`, one per user) and saved presets
@@ -80,11 +113,18 @@ Per-user live layout (`DashboardConfig`, one per user) and saved presets
 | `Role` | `ADMIN`, `VIEWER` |
 | `Severity` | `CRITICAL`, `HIGH`, `MEDIUM`, `LOW` |
 | `AlertStatus` | `OPEN`, `ACKNOWLEDGED`, `RESOLVED` |
-| `BreachSource` | `HIBP`, `MANUAL`, `DARK_WEB` |
+| `BreachSource` | `HIBP`, `MANUAL`, `DARK_WEB`, `STEALER_LOG` |
+| `ArtifactKind` | `PASSWORD`, `COOKIE`, `TOKEN`, `AUTOFILL` |
 | `DirectoryType` | `AZURE_AD`, `GOOGLE_WORKSPACE`, `LDAP`, `AWS_DIRECTORY`, `OKTA`, `SCIM` |
-| `ApiProvider` | `HIBP`, `DEHASHED`, `LEAKCHECK`, `INTELX`, `SNUSBASE` |
+| `ApiProvider` | `HIBP`, `HIBP_STEALER`, `DEHASHED`, `LEAKCHECK`, `INTELX`, `SNUSBASE` |
 | `ConnectStatus` | `ACTIVE`, `ERROR`, `PENDING` |
+| `SyncJobStatus` | `PENDING`, `RUNNING`, `SUCCEEDED`, `FAILED` |
 | `PresetScope` | `PERSONAL`, `COMPANY` |
+| `NotificationChannel` | `WEBHOOK`, `SLACK`, `TEAMS`, `EMAIL` |
+| `RemediationType` | `REVOKE_SESSIONS`, `FORCE_PASSWORD_RESET` |
+| `RemediationStatus` | `SUCCESS`, `FAILED` |
+| `RegisterStatus` | `ASSESSING`, `NOTIFIED`, `NOT_REQUIRED` |
+| `ScheduleFrequency` | `WEEKLY`, `MONTHLY` |
 
 ## Migrations
 
@@ -99,3 +139,14 @@ deploy` (`npm run db:migrate`). The current history:
 6. `add_okta_scim_directory_types`
 7. `add_api_credentials`
 8. `add_webhooks`
+9. `add_sync_jobs`
+10. `add_schedule_config`
+11. `add_stealer_log_artifacts`
+12. `add_notification_channels`
+13. `add_company_risk_weights`
+14. `add_employee_mfa`
+15. `add_remediation`
+16. `add_siem_token`
+17. `add_exposure_register`
+18. `add_report_schedules`
+19. `add_siem_push`

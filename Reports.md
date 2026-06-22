@@ -47,3 +47,28 @@ GET /api/reports/export
 
 The endpoint streams a CSV built from the same `ReportData`, honoring the
 active filters.
+
+## PDF rendering
+
+Reports also render to PDF via `reports/pdf.ts` (`reportPdf(sections, data)`),
+built with `@react-pdf/renderer`. The PDF includes the selected sections and is
+used both for on-demand download and as an attachment on scheduled deliveries.
+
+## Scheduled delivery
+
+A report can be emailed on a recurring schedule. The model is `ReportSchedule`
+(`frequency` `WEEKLY` or `MONTHLY`, a `recipients` list, a `sections` list, and
+an `enabled` flag); logic lives in `src/lib/reportSchedules.ts`.
+
+`runDueReportSchedules` (invoked from the cron endpoint) sends every enabled
+schedule whose interval has elapsed, attaching both the PDF and a full-report
+CSV, and stamps `lastSentAt` only on a successful dispatch so a failure is
+retried next tick.
+
+| Endpoint | Method | Auth | Description |
+| --- | --- | --- | --- |
+| `/api/reports/schedules` | GET/POST | ADMIN | List / create schedules |
+| `/api/reports/schedules/[id]` | PATCH/DELETE | ADMIN | Update / delete a schedule |
+
+Email delivery requires the mail provider to be configured (see
+[[Configuration]]) and the scheduler to be driven by `CRON_SECRET`.

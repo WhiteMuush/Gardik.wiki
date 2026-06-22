@@ -44,9 +44,17 @@ authorizes through a single guard module (`src/lib/apiAuth.ts`).
 | `credentials/` | API key storage and provider metadata |
 | `alerts.ts`, `employees.ts` | Domain queries |
 | `risk.ts` | Risk-score calculation and level mapping |
-| `webhooks.ts`, `email.ts` | Outbound notifications |
+| `webhooks.ts`, `notify/`, `email.ts` | Outbound notification channels |
+| `integrations/`, `siem.ts` | SIEM export (CEF/syslog/json) and push |
+| `remediation.ts` | Directory remediation orchestration and audit |
+| `register.ts`, `gdpr.ts` | GDPR exposure register and 72h deadlines |
+| `reportSchedules.ts`, `scheduler.ts` | Scheduled report delivery, due-work checks |
 | `rateLimit.ts` | In-memory fixed-window rate limiter |
 | `widgetRegistry.ts`, `dashboard.ts` | Widget catalog and layout helpers |
+
+Time-driven work (auto scan/sync, scheduled reports, SIEM push) is triggered by
+an external scheduler hitting `POST /api/cron`; there is no long-running daemon.
+See [[Configuration]].
 
 **UI (`src/components`).** Grouped by feature: `dashboard/` (widgets +
 canvas), `reports/`, `employees/`, `alerts/`, `credentials/`, `settings/`,

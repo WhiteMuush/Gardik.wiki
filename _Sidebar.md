@@ -12,10 +12,18 @@
 
 **Features**
 - [[Breach Scanning]]
+- [[Risk Scoring]]
 - [[Directory Integrations]]
+- [[MFA Coverage]]
 - [[SCIM Provisioning]]
 - [[Dashboard and Widgets]]
 - [[Reports]]
+- [[Exposure Register]]
+
+**Integrations**
+- [[Notifications]]
+- [[SIEM Integration]]
+- [[Remediation]]
 
 **Reference**
 - [[API Reference]]

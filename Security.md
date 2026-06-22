@@ -52,7 +52,22 @@ single-node deployment; move it to a shared store before scaling horizontally.
 
 Webhook dispatch (`src/lib/webhooks.ts`) only fires for events at or above each
 webhook's `minSeverity`, decrypts URLs only at send time, and swallows network
-errors so a dead endpoint never breaks a scan.
+errors so a dead endpoint never breaks a scan. See [[Notifications]].
+
+## Live remediation
+
+Remediation acts on the customer's live IdP (revoke sessions, force password
+resets) and is **off by default** (`Company.remediationEnabled`). The endpoint
+refuses with `403` until it is deliberately enabled, every attempt is recorded
+append-only in `RemediationAction`, and a directory type can only run the actions
+its API supports. See [[Remediation]].
+
+## SIEM export token
+
+The SIEM pull feed authenticates with a per-company bearer token, stored
+encrypted (AES-256-GCM) and compared in constant time; a missing or unreadable
+token returns `401`. The feed is rate limited (60/min) and capped (1000 alerts).
+See [[SIEM Integration]].
 
 ## CI security gates
 
