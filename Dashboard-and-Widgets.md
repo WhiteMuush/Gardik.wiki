@@ -56,6 +56,26 @@ any layout.
 - The active layout and widget set are stored per user in `DashboardConfig`
   (`layout` and `widgets` JSON columns), saved via `PUT /api/dashboard/config`.
 
+## Customize interactions
+
+In Customize mode widgets can be dragged, resized and renamed. Two custom
+behaviours keep the grid coherent instead of letting the engine shove
+everything down:
+
+- **Drag swap**: dropping a widget onto another exchanges their slots and sizes
+  (the target is the widget the dragged footprint overlaps most), rather than
+  displacing a whole column.
+- **Resize squeeze**: growing a widget shrinks the colliding row neighbour to
+  reclaim the freed columns instead of pushing it below. A neighbour that can't
+  shrink past its `minW` is evicted to the next row, where it reflows that row
+  in turn so the zone below makes room. Growing a widget's height leaves the
+  widgets stacked directly below untouched; vertical compaction pushes them
+  straight down.
+
+Both run inside a custom `react-grid-layout` compactor in `DashboardCanvas`; the
+pure layout maths are unit-tested in `dashboardLayoutUtils.ts`
+(`findSwapTarget`, `squeezeResize`).
+
 ## Presets
 
 Presets capture a named layout + widget set, scoped either `PERSONAL` (one
