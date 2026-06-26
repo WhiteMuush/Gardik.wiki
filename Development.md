@@ -59,10 +59,13 @@ scans). This catches issues before you push.
 
 ## Project conventions worth knowing
 
-- Node is pinned to 22 (`.nvmrc`, `engines`). Run `nvm use`.
+- Node is pinned to 22 (`.nvmrc`, `engines`). The `make` targets select it
+  automatically via nvm, so they work even when your shell's default Node
+  differs; otherwise run `nvm use`.
 - The Prisma client regenerates on `npm install` (`postinstall`).
 - `npm run dev` only **warns** about pending migrations; it never applies them.
-  Run `npm run db:migrate` yourself after pulling a new migration.
+  Run `npm run db:migrate` yourself after pulling a new migration. The Docker
+  path (`docker compose up`) applies migrations and seeds on every start.
 
 See [[Getting Started]] for environment setup and [[Configuration]] for
 variables.

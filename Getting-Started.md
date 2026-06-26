@@ -5,10 +5,33 @@ running app with seeded demo data.
 
 ## Prerequisites
 
-- **Node.js 22** (pinned via `.nvmrc` and the `engines` field). Run `nvm use`.
-- **Docker** for the local PostgreSQL database, or your own PostgreSQL instance.
+- **Docker** for the database, and for the one-command Docker path below.
+- **Node.js 22** (pinned via `.nvmrc` and the `engines` field) only when running
+  on the host. The `make` targets select it automatically via nvm.
 
-## Install and run
+## With Docker (recommended)
+
+Needs only Docker, no Node on the host. Builds the app, starts PostgreSQL,
+applies migrations and seeds demo data in one command.
+
+```bash
+make env            # create .env.local with generated secrets
+docker compose up   # app on http://localhost:3000, database seeded
+```
+
+Migrations and the demo seed run on every start, so a fresh machine is ready
+right after `git pull`.
+
+## Install and run on the host
+
+```bash
+make setup   # install deps, create .env.local, start DB, migrate, seed
+make run     # start the dev server
+```
+
+`make doctor` diagnoses the setup and can auto-fix common issues, including
+creating `.env.local` and switching to Node 22. The underlying npm steps work
+too:
 
 ```bash
 # 1. Install dependencies (also runs `prisma generate` via postinstall)
