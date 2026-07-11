@@ -5,6 +5,7 @@
 **Getting started**
 - [[Getting Started]]
 - [[Configuration]]
+- [[Backup and Restore]]
 
 **Architecture**
 - [[Architecture]]
