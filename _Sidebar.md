@@ -26,9 +26,13 @@
 - [[SIEM Integration]]
 - [[Remediation]]
 
+**Identity and access**
+- [[Authentication]]
+- [[Roles and Permissions]]
+- [[Audit Log]]
+
 **Reference**
 - [[API Reference]]
-- [[Roles and Permissions]]
 - [[Security]]
 
 **Contributing**

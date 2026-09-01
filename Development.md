@@ -12,7 +12,12 @@ npx tsc --noEmit                   # type check
 npx prisma validate                # when prisma/ changes
 npm run build                      # build without real secrets
 npm test                           # vitest unit tests
+npm run test:integration           # vitest integration tests (needs the DB)
+npm run test:e2e                   # playwright end-to-end
 ```
+
+Unit tests sit next to the code as `*.test.ts`; integration tests that need a
+real database use `*.itest.ts` and run under a separate Vitest config.
 
 Respect the existing Prettier config; do not reformat unrelated lines.
 
@@ -29,6 +34,11 @@ Respect the existing Prettier config; do not reformat unrelated lines.
 - **Dependencies:** do not add one without clear need; new deps must not
   introduce high/critical advisories (`npm audit --audit-level=high` blocks CI).
 
+## Branches
+
+Work lands on `develop` and reaches `main` by pull request. Both branches run
+the full CI workflow and both are protected by the aggregate `ci` check.
+
 ## Commits and PRs
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):
@@ -43,7 +53,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 | Workflow | Trigger | Jobs |
 | --- | --- | --- |
-| **CI** (`ci.yml`) | push + PR to `main` | quality (lint, types, schema), test, build, aggregated `ci` gate |
+| **CI** (`ci.yml`) | push + PR to `main` and `develop` | quality (lint, types, schema), test, build, aggregated `ci` gate |
 | **Security** (`security.yml`) | push + PR + weekly | npm audit, Gitleaks, TruffleHog, dependency review |
 | **Compliance** (`compliance.yml`) | PR to `main` | PR-title check, added-line content checks, CODEOWNERS check |
 | **CodeQL** (`codeql.yml`) | push + PR | static analysis |

@@ -34,7 +34,7 @@ unsupported action throws before any provider request is made.
 
 | Endpoint | Method | Auth | Description |
 | --- | --- | --- | --- |
-| `/api/alerts/[id]/remediate` | POST | ADMIN | Run a remediation action for the alert's employee |
+| `/api/alerts/[id]/remediate` | POST | `alerts:remediate` | Run a remediation action for the alert's employee |
 
 Body: `{ "action": "REVOKE_SESSIONS" | "FORCE_PASSWORD_RESET" }`.
 

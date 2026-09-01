@@ -24,16 +24,45 @@ Only display-safe hints are stored unencrypted: `keyHint` (key suffix) and
 
 ## Authentication and sessions
 
-- Auth.js (next-auth v5) issues and validates sessions.
-- Passwords are hashed with bcrypt (`hashedPassword`).
+- Better Auth issues and validates sessions, stored in the `Session` table so
+  they can be listed and revoked server-side.
+- Passwords are hashed with `bcryptjs`, set explicitly rather than using the
+  library default.
+- Second factors: TOTP with backup codes and lockout, email OTP, and passkeys
+  (WebAuthn). A company picks which it accepts via `allowedAuthMethods`.
+- SSO over OIDC, one provider per company, with domain verification. When
+  `ssoMandatory` is on, local sign-in is refused except for users flagged
+  `ssoExempt`, the deliberate anti-lockout valve.
+- OIDC client configuration is encrypted at rest through a Prisma extension.
+- Invitation tokens are single-use, stored hashed, and expire after 72 hours.
 - `src/middleware.ts` protects every route except `api/auth`, static assets,
   and `/login`.
+
+See [[Authentication]].
 
 ## Authorization
 
 All API authorization goes through one module (`apiAuth.ts`) with two guards,
-`requireAuth` and `requireAdmin`. Queries are always scoped by `companyId` so
-tenants are isolated. See [[Roles and Permissions]].
+`requireAuth` and `requirePermission`. Authorization is permission-based over a
+frozen vocabulary of 36 permissions; the old ADMIN / VIEWER enum is gone. A
+coverage test fails the build if a mutating route is not mapped to a permission.
+Queries are always scoped by `companyId` so tenants are isolated.
+
+Three controls limit privilege escalation:
+
+- **No-escalation subset rule**: you can only grant permissions you hold.
+- **Crown jewels**: `roles:manage`, `users:manage`, `sso:config` and
+  `sso:role_map` additionally require a fresh step-up re-authentication.
+- **Step-up grants** last 5 minutes and are stored in `StepUpGrant`.
+
+Last-admin protection refuses any change that would leave the company with
+nobody holding `roles:manage`. See [[Roles and Permissions]].
+
+## Audit trail
+
+Role, user, invitation and SSO changes are written append-only to `AuditLog`
+with actor, before/after JSON snapshots and source IP. There is a single writer
+and no update or delete path. See [[Audit Log]].
 
 ## SCIM token handling
 
@@ -44,15 +73,26 @@ Failures (missing token, unknown connection, unreadable config) all return
 
 ## Rate limiting
 
-`src/lib/rateLimit.ts` is a fixed-window counter. Scans are capped at 5 per
-company per minute. It is in-memory and per-instance, sufficient for a
-single-node deployment; move it to a shared store before scaling horizontally.
+`src/lib/rateLimit.ts` is a fixed-window counter backed by PostgreSQL (the
+`RateLimit` and `ApiRateLimit` tables) rather than a per-process map, so the
+limit holds across instances. Scans are capped at 5 per company per minute; the
+data API and the SIEM feed have their own windows. Expired rows are swept on
+write.
 
 ## Outbound notification safety
 
 Webhook dispatch (`src/lib/webhooks.ts`) only fires for events at or above each
 webhook's `minSeverity`, decrypts URLs only at send time, and swallows network
-errors so a dead endpoint never breaks a scan. See [[Notifications]].
+errors so a dead endpoint never breaks a scan. Target URLs are validated against
+SSRF (`src/lib/ssrf.ts`) before they are stored, so a webhook cannot be pointed
+at internal addresses to make the server probe its own network. See
+[[Notifications]].
+
+## Browser-side headers
+
+Baseline headers are set on every response in `next.config.ts`
+(`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`), plus a strict
+Content-Security-Policy with a per-request nonce (`src/lib/csp.ts`).
 
 ## Live remediation
 

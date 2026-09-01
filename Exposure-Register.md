@@ -41,8 +41,8 @@ categories, deadline, notified-at, assessment). Cells are CSV-escaped.
 | Endpoint | Method | Auth | Description |
 | --- | --- | --- | --- |
 | `/api/register` | GET | any user | List register entries |
-| `/api/register` | POST | ADMIN | Create an entry |
-| `/api/register/[id]` | PATCH | ADMIN | Update status / assessment |
+| `/api/register` | POST | `register:manage` | Create an entry |
+| `/api/register/[id]` | PATCH | `register:manage` | Update status / assessment |
 | `/api/register/[id]/evidence` | GET | any user | Download the evidence CSV |
 
 See [[Database Schema]] for the model and [[Roles and Permissions]] for who can

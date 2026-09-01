@@ -39,7 +39,8 @@ npm install
 
 # 2. Configure the environment
 cp .env.example .env.local
-# then edit AUTH_SECRET (npx auth secret)
+# then set BETTER_AUTH_SECRET and DIRECTORY_ENCRYPTION_KEY
+# to real random values: openssl rand -base64 32
 
 # 3. Start the database, apply migrations and seed demo data
 npm run db:init

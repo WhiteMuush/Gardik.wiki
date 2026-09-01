@@ -22,6 +22,8 @@ type WidgetDef = {
 
 ### Available widgets
 
+Twenty widgets ship in the registry; eight are visible by default.
+
 | Type | Title | Category | Default |
 | --- | --- | --- | --- |
 | `stats-row` | Key Metrics | overview | visible |
@@ -43,6 +45,7 @@ type WidgetDef = {
 | `breach-timeline` | Breach Timeline | breaches | hidden |
 | `top-breaches` | Top Breaches by Impact | breaches | hidden |
 | `data-type-radar` | Data Type Radar | breaches | hidden |
+| `mfa-coverage` | MFA Coverage | employees | hidden |
 
 Hidden widgets are available from the **Widget Library** and can be added to
 any layout.

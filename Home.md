@@ -4,10 +4,11 @@
 employees' data has surfaced in known breaches, with severity-based alerting
 and a customizable security dashboard.
 
-> ### Work in progress
-> Gardik is under active development and is **not production ready**. The
-> database schema, APIs and UI can change without notice. Do not point it at
-> real production data yet.
+> ### Status
+> v1.2.1. The production readiness checklist was completed for v1.0.0: stable
+> migrations, backups with a tested restore, no plaintext secrets, a healthcheck,
+> a logging policy and a strict CSP. See `docs/production-readiness.md` in the
+> repository.
 
 ---
 
@@ -17,8 +18,8 @@ Gardik connects to your identity provider (Entra ID, Google Workspace,
 LDAP, AWS, Okta, or inbound SCIM), pulls the employee directory, then checks
 each employee email against breach-intelligence providers (Have I Been Pwned
 and others). Matches become **breach records** and **alerts**, scored by
-severity, surfaced on a drag-and-drop dashboard, and pushed out by email and
-webhooks.
+severity, surfaced on a drag-and-drop dashboard, and pushed out by email,
+webhooks and SIEM export.
 
 ```
 Identity provider  ->  Employee directory  ->  Breach scan  ->  Alerts + Dashboard + Reports
@@ -46,19 +47,22 @@ Identity provider  ->  Employee directory  ->  Breach scan  ->  Alerts + Dashboa
 | [[Remediation]] | Revoke sessions / force resets on the IdP |
 | [[API Reference]] | REST endpoints, auth, status codes |
 | [[Security]] | Encryption, auth, secret scanning, rate limiting |
-| [[Roles and Permissions]] | ADMIN vs VIEWER model |
+| [[Authentication]] | Better Auth, SSO, passkeys, 2FA, invitations |
+| [[Roles and Permissions]] | The 36-permission model, roles and escalation controls |
+| [[Audit Log]] | What identity and access changes are recorded |
 | [[Development]] | CI gates, workflows, contributing, conventions |
 | [[Troubleshooting]] | Common errors and fixes |
 
 ## Tech stack
 
-- **Next.js 15** (App Router), **React 19**, **TypeScript** strict mode
+- **Next.js 16** (App Router), **React 19**, **TypeScript** strict mode
 - **Prisma 7** with **PostgreSQL**
-- **Auth.js** (next-auth v5)
+- **Better Auth** (SSO via OIDC, passkeys, TOTP)
 - **Tailwind CSS**, Recharts, react-grid-layout, dnd-kit
 
 ## Quick links
 
 - Repository: <https://github.com/WhiteMuush/Gardik>
+- Live demo (read only, no signup): <https://gardik.melvinpetit.com>
 - Issues: <https://github.com/WhiteMuush/Gardik/issues>
 - License: source-available (no resale of the software), see the repo `LICENSE`

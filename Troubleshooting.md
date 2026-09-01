@@ -30,7 +30,7 @@ The encryption key is missing or shorter than 32 characters. Set
 ## Scan returns 503 "No breach API key configured"
 
 No breach-provider key is stored for the company. Add one on the **Data API**
-page (ADMIN only), then retry. See [[Breach Scanning]].
+page (needs `api_credentials:manage`), then retry. See [[Breach Scanning]].
 
 ## Scan returns 429 or 409
 

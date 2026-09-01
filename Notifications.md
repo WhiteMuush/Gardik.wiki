@@ -35,9 +35,10 @@ plus the exposed-data list; Teams additionally themes the card by severity.
 
 | Endpoint | Method | Auth | Description |
 | --- | --- | --- | --- |
-| `/api/webhooks` | GET/POST | ADMIN | List / create channels |
-| `/api/webhooks/[id]` | PATCH/DELETE | ADMIN | Update / delete a channel |
-| `/api/webhooks/[id]/test` | POST | ADMIN | Send a test event through the channel |
+| `/api/webhooks` | GET | `notifications:read` | List channels |
+| `/api/webhooks` | POST | `notifications:manage` | Create a channel |
+| `/api/webhooks/[id]` | PATCH/DELETE | `notifications:manage` | Update / delete a channel |
+| `/api/webhooks/[id]/test` | POST | `notifications:manage` | Send a test event through the channel |
 
 The test endpoint sends a fixed sample `WebhookEvent` so an operator can confirm
 a channel is wired correctly before relying on it. See [[API Reference]].

@@ -56,8 +56,8 @@ Connections are managed via the **Data Sources** page and these endpoints:
 
 | Endpoint | Action |
 | --- | --- |
-| `POST /api/directory` | Create a connection (ADMIN) |
-| `PATCH/DELETE /api/directory/[id]` | Update / remove a connection (ADMIN) |
+| `POST /api/directory` | Create a connection (`connectors:manage`) |
+| `PATCH/DELETE /api/directory/[id]` | Update / remove a connection (`connectors:manage`) |
 | `POST /api/directory/[id]/test` | Validate credentials, return a user count |
 | `POST /api/directory/[id]/sync` | Trigger a sync now |
 

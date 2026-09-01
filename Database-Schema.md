@@ -18,6 +18,14 @@ erDiagram
   Company ||--o{ RemediationAction : logs
   Company ||--o{ ExposureRegisterEntry : records
   Company ||--o{ ReportSchedule : schedules
+  Company ||--o{ Role : defines
+  Company ||--o{ AuditLog : records
+  Company ||--o| SsoProvider : trusts
+  User }o--o| Role : holds
+  User ||--o{ Session : opens
+  User ||--o{ Passkey : registers
+  User ||--o{ TwoFactor : enrolls
+  User ||--o{ StepUpGrant : earns
   User ||--o| DashboardConfig : owns
   User ||--o{ DashboardPreset : authors
   Employee ||--o{ BreachRecord : has
@@ -30,7 +38,8 @@ erDiagram
 
 ### Company
 Tenant root. `domain` is unique. Owns every other tenant-scoped entity; all
-relations cascade on delete. Also holds company-wide settings: `riskWeights`
+relations cascade on delete. Holds the auth policy (`allowedAuthMethods`,
+default `[TOTP]`, and `ssoMandatory`), plus company-wide settings: `riskWeights`
 (JSON override, see [[Risk Scoring]]), `remediationEnabled` (default `false`,
 see [[Remediation]]), the SIEM pull token (`siemTokenEnc` / `siemTokenHint`) and
 push config (`siemPushUrlEnc` / `siemPushHint` / `siemPushFormat` /
@@ -38,10 +47,53 @@ push config (`siemPushUrlEnc` / `siemPushHint` / `siemPushFormat` /
 (`scanIntervalMinutes` / `lastScanAt`).
 
 ### User
-`email` unique, `hashedPassword` (bcrypt), `role` (`ADMIN` | `VIEWER`,
-defaults `VIEWER`). Has one optional `DashboardConfig`, authors many
+`email` unique. Points at an optional `Role` (`roleId`, set to null if the role
+is deleted). Auth state lives in `emailVerified`, `twoFactorEnabled`,
+`ssoExempt` and `mustChangePassword`. Credentials are held in `Account`, not on
+the user row. Has one optional `DashboardConfig`, authors many
 `DashboardPreset`s, and points to an `activePreset` (set to null on preset
-delete).
+delete). See [[Authentication]].
+
+### Role
+A named permission set, scoped to a company. `permissions` is a `String[]`
+validated against the fixed vocabulary. `isSystem` marks the built-in
+Administrator role, which cannot be edited or deleted; `isAssignable` controls
+whether it can be handed to a user. See [[Roles and Permissions]].
+
+### Session / Account / Verification
+Better Auth's own tables. `Session` makes sign-ins server-side revocable,
+`Account` holds credentials and linked providers, `Verification` backs
+email and OTP flows.
+
+### TwoFactor
+Per-user TOTP enrollment: `secret`, `backupCodes`, `verified`, plus
+`failedVerificationCount` and `lockedUntil` for lockout after repeated failures.
+
+### Passkey
+A registered WebAuthn credential. A passkey sign-in is complete primary
+authentication, so the company auth policy is re-checked on that path.
+
+### StepUpGrant
+A short-lived proof that the user re-entered their password. Valid for 5
+minutes and required before any crown-jewel permission change.
+
+### UserInvitation
+A pending invitation. Only the token hash is stored, and it expires after 72
+hours.
+
+### SsoProvider
+One OIDC provider per company. `domain` plus `domainVerified` gate whether the
+login page routes an email to it. `oidcConfig` is encrypted at rest through a
+Prisma extension.
+
+### AuditLog
+Append-only record of identity and access changes: `action`, `targetType` /
+`targetId`, `before` / `after` JSON snapshots, `ip`, and a nullable
+`actorUserId` so history survives the actor's deletion. See [[Audit Log]].
+
+### RateLimit / ApiRateLimit
+Fixed-window counters kept in PostgreSQL rather than per-process memory, so
+limits hold across instances. Expired rows are swept on write.
 
 ### Employee
 `@@unique([email, companyId])` so the same address can exist across tenants
@@ -110,7 +162,7 @@ Per-user live layout (`DashboardConfig`, one per user) and saved presets
 
 | Enum | Values |
 | --- | --- |
-| `Role` | `ADMIN`, `VIEWER` |
+| `AuthMethod` | `TOTP`, `EMAIL_OTP`, `PASSKEY` |
 | `Severity` | `CRITICAL`, `HIGH`, `MEDIUM`, `LOW` |
 | `AlertStatus` | `OPEN`, `ACKNOWLEDGED`, `RESOLVED` |
 | `BreachSource` | `HIBP`, `MANUAL`, `DARK_WEB`, `STEALER_LOG` |
@@ -150,3 +202,13 @@ deploy` (`npm run db:migrate`). The current history:
 17. `add_exposure_register`
 18. `add_report_schedules`
 19. `add_siem_push`
+20. `add_alert_confidence`
+21. `add_breach_record_sources`
+22. `better_auth`
+23. `two_factor_verification_fields`
+24. `add_passkey`
+25. `rbac_roles`
+26. `rbac_audit_stepup`
+27. `add_rate_limit_tables`
+28. `add_sso_provider_and_policy`
+29. `add_user_invitation_and_forced_password_change`

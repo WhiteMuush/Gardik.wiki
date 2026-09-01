@@ -67,8 +67,9 @@ retried next tick.
 
 | Endpoint | Method | Auth | Description |
 | --- | --- | --- | --- |
-| `/api/reports/schedules` | GET/POST | ADMIN | List / create schedules |
-| `/api/reports/schedules/[id]` | PATCH/DELETE | ADMIN | Update / delete a schedule |
+| `/api/reports/schedules` | GET | `reports:read` | List schedules |
+| `/api/reports/schedules` | POST | `reports:schedule` | Create a schedule |
+| `/api/reports/schedules/[id]` | PATCH/DELETE | `reports:schedule` | Update / delete a schedule |
 
 Email delivery requires the mail provider to be configured (see
 [[Configuration]]) and the scheduler to be driven by `CRON_SECRET`.
