@@ -96,6 +96,24 @@ An administrator can force a rotation with
 everywhere except `POST /api/account/password`, which re-verifies the current
 password before writing the new one.
 
+## The first administrator
+
+A deployed image has no company and no account, and public sign-up is disabled,
+so nobody can create one. `src/lib/auth/bootstrap.ts`, wired through
+`src/instrumentation.ts`, closes that gap at start-up when
+`BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_INVITE_TOKEN` are both set.
+
+It issues an invitation rather than setting a password, so everything above
+about validation, hashing, verification and the forced second factor applies to
+it unchanged. The token is supplied by the operator rather than generated, which
+is what keeps the container from ever printing a secret.
+
+The gate asks whether **any account already carries a password**, not whether
+any user exists. The stricter-looking rule is the more fragile one: a link lost
+before use would lock the operator out permanently. Testing for a password
+instead lets a restart reissue the invitation, while still closing the door the
+instant anybody can genuinely sign in.
+
 ## Route protection
 
 `src/middleware.ts` protects every route except `api/auth`, static assets and

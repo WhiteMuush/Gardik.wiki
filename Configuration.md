@@ -19,8 +19,10 @@ Gardik is configured entirely through environment variables, loaded from
 | `HIBP_API_KEY` | Enables Have I Been Pwned breach lookups. (Per-company keys can also be stored in the app via Data API.) |
 | `RESEND_API_KEY` | Enables email alerts to company admins on new breach exposures. |
 | `EMAIL_FROM` | Sender for alert emails, e.g. `Gardik <alerts@yourdomain.com>`. |
-| `SEED_ADMIN_EMAIL` | Override the seeded admin email (default `admin@gardik.local`). |
-| `SEED_ADMIN_PASSWORD` | Override the seeded admin password (default `ChangeMe123!`). |
+| `SEED_ADMIN_EMAIL` | Override the seeded admin email (default `admin@gardik.local`). Development only: the deployed image never runs the seed. |
+| `SEED_ADMIN_PASSWORD` | Override the seeded admin password (default `ChangeMe123!`). Development only, same reason. |
+| `BOOTSTRAP_ADMIN_EMAIL` | Creates the first administrator at start-up on a deployed image. Required alongside the token, see [Getting Started](Getting-Started#deploying-the-published-image). |
+| `BOOTSTRAP_INVITE_TOKEN` | Invitation token for that administrator. 32 characters minimum and URL-safe: `openssl rand -hex 32`. |
 | `CRON_SECRET` | Bearer token guarding `POST /api/cron`. Required to drive the scheduler (auto scan/sync, scheduled reports, SIEM push). Without it the endpoint returns `503`. |
 | `DIRECTORY_ENCRYPTION_KEY_PREVIOUS` | Set only during key rotation: the former `DIRECTORY_ENCRYPTION_KEY`. Decryption falls back to it so existing rows stay readable until they are re-encrypted. Remove it once rotation is done. |
 

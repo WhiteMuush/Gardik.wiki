@@ -22,6 +22,43 @@ docker compose up   # app on http://localhost:3000, database seeded
 Migrations and the demo seed run on every start, so a fresh machine is ready
 right after `git pull`.
 
+## Deploying the published image
+
+The sections above are for working on Gardik. To run it on a server, use the
+published image and the compose file on its
+[Docker Hub page](https://hub.docker.com/r/whitemuush/gardik).
+
+One step there has no equivalent in development. A deployed image seeds nothing
+and public sign-up is disabled, so there is no account to sign in with until you
+create one. Set both of these before the first start:
+
+| Variable | Value |
+| --- | --- |
+| `BOOTSTRAP_ADMIN_EMAIL` | The first administrator's address, e.g. `admin@acme.com`. Its domain becomes the company. |
+| `BOOTSTRAP_INVITE_TOKEN` | The output of `openssl rand -hex 32`. |
+
+The container then logs a link, and no secret:
+
+```
+[bootstrap] Created company acme.com and administrator admin@acme.com.
+[bootstrap] Open https://gardik.example.com/invite with the token you supplied.
+```
+
+Open `<BETTER_AUTH_URL>/invite?token=<BOOTSTRAP_INVITE_TOKEN>`, choose a
+password, and enrol a second factor if the company requires one. Remove both
+variables once you are signed in.
+
+> **Use `-hex` for this one, not `-base64`.** The token travels in a URL, and
+> base64 output contains `+` and `/`, which a query string decodes as something
+> else. The link would fail with "no longer valid" and give you no clue why.
+
+No password is ever read from the environment, and there is no default account
+to change: an image nobody has bootstrapped has no way in at all. The step is
+skipped for good as soon as any account has a password, so it cannot be used
+later to add an administrator to a running instance. Until then a restart
+reissues the same token with a fresh 24 hour window, so a lost link costs you a
+restart and nothing else.
+
 ## Install and run on the host
 
 ```bash
