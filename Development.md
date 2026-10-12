@@ -32,7 +32,9 @@ Respect the existing Prettier config; do not reformat unrelated lines.
   compliance workflow blocks non-ASCII.
 - **Secrets:** never hardcode tokens/keys; never log passwords, tokens, or PII.
 - **Dependencies:** do not add one without clear need; new deps must not
-  introduce high/critical advisories (`npm audit --audit-level=high` blocks CI).
+  introduce high/critical advisories. CI blocks on the production tree
+  (`npm audit --audit-level=high --omit=dev`) and reports the full tree
+  without blocking.
 
 ## Branches
 

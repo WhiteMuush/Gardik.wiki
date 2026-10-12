@@ -113,7 +113,8 @@ See [[SIEM Integration]].
 
 Three workflows enforce security on every PR and push (see [[Development]]):
 
-- **Security** (`security.yml`): `npm audit --audit-level=high`, Gitleaks and
+- **Security** (`security.yml`): `npm audit --audit-level=high` (blocking on
+  production dependencies, report-only on dev ones), Gitleaks and
   TruffleHog secret scanning over full history, and Dependency Review on PRs.
   Runs weekly on a schedule to catch newly disclosed advisories.
 - **CodeQL** (`codeql.yml`): static analysis.
