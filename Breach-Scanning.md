@@ -107,7 +107,9 @@ Returns `{ scanned, newRecords, newAlerts, failedChecks }`.
 While a configured provider has employees it failed or never checked, the
 **Employees** page and the dashboard show a **Scan incomplete** banner: how many
 employees each provider did not check, the last error, and a **Scan unchecked**
-button that reruns only those pairs.
+button that reruns only those pairs. Each provider line has a **Learn more**
+panel: what went wrong, why, and numbered steps to fix it, with links to the
+**Data API** page and the provider's account page.
 
 The employee drawer lists every configured provider with its last check, for
 example "Checked on Oct 12, 2026" or "Failed on Oct 12, 2026: API key rejected".

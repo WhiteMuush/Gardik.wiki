@@ -34,8 +34,9 @@ page (needs `api_credentials:manage`), then retry. See [[Breach Scanning]].
 
 ## "Scan incomplete" banner
 
-Some employees were not checked by a provider. The banner gives the last error;
-see the reasons table in [[Breach Scanning]].
+Some employees were not checked by a provider. The banner gives the last error,
+and **Learn more** under each provider lists the steps to fix it. See also the
+reasons table in [[Breach Scanning]].
 
 - `Rate limited by the source`: the rate set on the **Data API** page is above
   what the plan allows, or the plan's daily quota is spent. Lower the rate or
