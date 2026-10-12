@@ -58,10 +58,13 @@ each provider's reliability tier:
 | Additional | LeakCheck, DeHashed, Snusbase | wider coverage, more noise |
 | Free or limited | Intelligence X | free tier of 50 searches per day, noisy results |
 
-Each source shows what it brings, its starting price with the date it was
-checked, its free tier, and a **See pricing** link to the provider's live page.
-Prices change, so always confirm on that page. The level is advice only: any
-source can be enabled.
+The page is a catalog: a summary (connected sources, last scan, sources that
+need action), search and filters, and one tile per source with its logo, level,
+starting price and health from the last scan. Clicking a tile opens a panel with
+what the source brings, its health and the steps to fix it, the key and rate
+settings, and its pricing (with the date it was checked and a **See pricing**
+link to the provider's live page). Prices change, so always confirm on that
+page. The level is advice only: any source can be enabled.
 
 ## Rate limits
 
