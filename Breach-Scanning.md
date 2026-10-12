@@ -130,6 +130,10 @@ button that reruns only those pairs. Each provider line has a **Learn more**
 panel: what went wrong, why, and numbered steps to fix it, with links to the
 **Data API** page and the provider's account page.
 
+The banner can be closed. It stays hidden while the scan status is the same
+(same providers, counts and last error) and comes back on its own when a scan
+changes it. The choice is kept per browser.
+
 The employee drawer lists every configured provider with its last check, for
 example "Checked on Oct 12, 2026" or "Failed on Oct 12, 2026: API key rejected".
 
