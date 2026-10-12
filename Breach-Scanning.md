@@ -47,6 +47,22 @@ Wired providers are registered in `src/lib/scan/registry.ts`:
 > HTTP call must throw `errorFromResponse(...)` (`src/lib/scan/errors.ts`) so
 > the runner can tell a rate limit from a rejected key.
 
+## Choosing sources
+
+The **Data API** page groups the sources by recommendation level, taken from
+each provider's reliability tier:
+
+| Level | Sources | Why |
+| --- | --- | --- |
+| Recommended | Have I Been Pwned, HIBP Stealer Logs | curated data, rare false positives; stealer logs are the earliest warning |
+| Additional | LeakCheck, DeHashed, Snusbase | wider coverage, more noise |
+| Free or limited | Intelligence X | free tier of 50 searches per day, noisy results |
+
+Each source shows what it brings, its starting price with the date it was
+checked, its free tier, and a **See pricing** link to the provider's live page.
+Prices change, so always confirm on that page. The level is advice only: any
+source can be enabled.
+
 ## Rate limits
 
 Each source is paced on its own clock, so a slow plan never slows the others
