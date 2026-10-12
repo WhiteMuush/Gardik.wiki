@@ -35,7 +35,7 @@ Only display-safe hints are stored unencrypted: `keyHint` (key suffix) and
   `ssoExempt`, the deliberate anti-lockout valve.
 - OIDC client configuration is encrypted at rest through a Prisma extension.
 - Invitation tokens are single-use, stored hashed, and expire after 72 hours.
-- `src/middleware.ts` protects every route except `api/auth`, static assets,
+- `src/proxy.ts` protects every route except `api/auth`, static assets,
   and `/login`.
 
 See [[Authentication]].

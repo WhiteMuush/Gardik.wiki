@@ -24,8 +24,9 @@ flowchart LR
 
 ## Layers
 
-**Routing and middleware.** `src/middleware.ts` wraps Better Auth and protects
-every route except `api/auth`, static assets, and `/login`. Authenticated
+**Routing and proxy.** `src/proxy.ts` (the Next 16 name for middleware) wraps
+Better Auth and protects every route except `api/auth`, static assets, and
+`/login`. Authenticated
 pages live under `src/app/(dashboard)/`, the login screen under
 `src/app/(auth)/`. See [[Authentication]].
 
@@ -95,7 +96,7 @@ src/
     rbac/                   Permissions, roles, step-up, audit
     sso/                    OIDC providers and sign-in policy
   types/                    Shared types
-  middleware.ts             Route protection
+  proxy.ts                  Route protection
 prisma/
   schema.prisma             Data model
   migrations/               SQL migrations

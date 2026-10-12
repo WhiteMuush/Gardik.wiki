@@ -27,7 +27,7 @@ action). In the tables below, the **Requires** column is one of:
 | `/api/invitations/accept` | POST | public | Accept an invitation. The single-use token in the body is the authorization; the invitee has no account yet. |
 | `/api/account/password` | POST | public | Change your own password. Checks the session directly, because a user under a forced rotation is refused everywhere else and this is the one call that must still go through. Re-verifies the current password. |
 
-Sessions are issued by Better Auth. `src/middleware.ts` protects every route
+Sessions are issued by Better Auth. `src/proxy.ts` protects every route
 except `api/auth`, static assets and `/login`. See [[Authentication]].
 
 ## Identity and access

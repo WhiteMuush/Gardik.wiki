@@ -6,8 +6,9 @@ running app with seeded demo data.
 ## Prerequisites
 
 - **Docker** for the database, and for the one-command Docker path below.
-- **Node.js 22** (pinned via `.nvmrc` and the `engines` field) only when running
-  on the host. The `make` targets select it automatically via nvm.
+- **Node.js 26** (pinned via `.nvmrc`; the `engines` field also accepts 22.9 or
+  later) only when running on the host. The `make` targets select it
+  automatically via nvm.
 
 ## With Docker (recommended)
 
@@ -27,6 +28,10 @@ right after `git pull`.
 The sections above are for working on Gardik. To run it on a server, use the
 published image and the compose file on its
 [Docker Hub page](https://hub.docker.com/r/whitemuush/gardik).
+
+Since 1.4.0 the image is built on Alpine (`node:26-alpine`) instead of Debian.
+If you extend it in your own Dockerfile, install packages with `apk add`, not
+`apt-get`.
 
 One step there has no equivalent in development. A deployed image seeds nothing
 and public sign-up is disabled, so there is no account to sign in with until you

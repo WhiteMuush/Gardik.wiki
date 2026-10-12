@@ -116,7 +116,7 @@ instant anybody can genuinely sign in.
 
 ## Route protection
 
-`src/middleware.ts` protects every route except `api/auth`, static assets and
+`src/proxy.ts` protects every route except `api/auth`, static assets and
 `/login`. Authorization beyond "is signed in" is permission-based and covered in
 [[Roles and Permissions]].
 

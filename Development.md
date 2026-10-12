@@ -71,9 +71,12 @@ scans). This catches issues before you push.
 
 ## Project conventions worth knowing
 
-- Node is pinned to 22 (`.nvmrc`, `engines`). The `make` targets select it
-  automatically via nvm, so they work even when your shell's default Node
-  differs; otherwise run `nvm use`.
+- Node is pinned to 26 (`.nvmrc`); `engines` also accepts 22. The `make`
+  targets select it automatically via nvm, so they work even when your shell's
+  default Node differs; otherwise run `nvm use`.
+- The seed and re-encryption scripts load `.env.local` through Node's own
+  `--env-file-if-exists` flag, which needs Node 22.9 or later. Shell variables
+  still win over the file, and a missing file is not an error.
 - The Prisma client regenerates on `npm install` (`postinstall`).
 - `npm run dev` only **warns** about pending migrations; it never applies them.
   Run `npm run db:migrate` yourself after pulling a new migration. The Docker
