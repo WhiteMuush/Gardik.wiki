@@ -30,6 +30,7 @@ erDiagram
   User ||--o{ DashboardPreset : authors
   Employee ||--o{ BreachRecord : has
   Employee ||--o{ Alert : triggers
+  Employee ||--o{ ScanCheck : records
   Breach ||--o{ BreachRecord : appears_in
   Breach ||--o{ Alert : triggers
 ```
@@ -125,8 +126,16 @@ An identity-provider connection. `type` (see `DirectoryType`),
 
 ### ApiCredential
 A breach-provider API key. `provider` (see `ApiProvider`), `encryptedKey`,
-`keyHint` (display-safe suffix), `status`, `lastUsedAt`.
+`keyHint` (display-safe suffix), `status`, `lastUsedAt`, and
+`rateLimitPerMinute` (null uses the provider default, see [[Breach Scanning]]).
 `@@unique([companyId, provider])`, so one key per provider per company.
+
+### ScanCheck
+Outcome of the latest lookup of one employee against one provider. `status`
+(`ScanCheckStatus`: `CHECKED` | `FAILED`), `failureReason`, `lastAttemptAt`,
+`lastCheckedAt` (last success, kept when a later attempt fails).
+`@@unique([employeeId, provider])`. No row means never checked. Cascades from
+`Employee`.
 
 ### SyncJob
 A retryable background directory-sync job, tied to a `DirectoryConnection`.

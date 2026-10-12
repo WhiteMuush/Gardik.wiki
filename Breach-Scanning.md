@@ -12,6 +12,7 @@ A provider implements one contract (`src/lib/scan/types.ts`):
 interface BreachProvider {
   id: ApiProvider          // HIBP | HIBP_STEALER | DEHASHED | LEAKCHECK | INTELX | SNUSBASE
   source: BreachSource     // HIBP | MANUAL | DARK_WEB | STEALER_LOG
+  defaultRatePerMinute: number // lowest paid plan that grants API access
   lookup(email: string, apiKey: string): Promise<Finding[]>
 }
 ```
@@ -42,7 +43,27 @@ Wired providers are registered in `src/lib/scan/registry.ts`:
 | Snusbase | `SNUSBASE` | dark web |
 
 > **Adding a source** = implement `BreachProvider`, add it to the `PROVIDERS`
-> array in the registry, and add a value to the `ApiProvider` enum.
+> array in the registry, and add a value to the `ApiProvider` enum. A failed
+> HTTP call must throw `errorFromResponse(...)` (`src/lib/scan/errors.ts`) so
+> the runner can tell a rate limit from a rejected key.
+
+## Rate limits
+
+Each source is paced on its own clock, so a slow plan never slows the others
+down. The default comes from the provider's public documentation:
+
+| Provider | Default (requests per minute) | Basis |
+| --- | --- | --- |
+| Have I Been Pwned | 10 | Core 1 plan |
+| HIBP Stealer Logs | 10 | same key family as HIBP |
+| LeakCheck | 180 | Pro API, 3 per second |
+| DeHashed | 60 | no published limit |
+| Intelligence X | 10 | no published per-minute limit |
+| Snusbase | 2 | 2,048 searches per 12 hours |
+
+A plan above the entry level allows more. An admin sets the real figure per
+key on the **Data API** page ("Set rate"), or goes back to the default ("Use
+default"). It is stored in `ApiCredential.rateLimitPerMinute`.
 
 ## Stealer-log monitoring
 
@@ -58,21 +79,46 @@ the heaviest weight in [[Risk Scoring]].
 
 ## How a scan runs
 
-`runScan(companyId, providers)` in `src/lib/scan/runner.ts`:
+`runScan(companyId, providers, { onlyIncomplete })` in `src/lib/scan/runner.ts`:
 
-1. Loads all employees for the company with their existing `breachRecords`.
+1. Loads all employees for the company with their existing `breachRecords`
+   and `scanChecks`.
 2. Resolves alert recipients (company admins, only if email is enabled) and
    active webhooks once, up front.
-3. For each employee, for each active provider, calls `lookup()`.
-   **Provider errors are isolated** (caught and skipped) so one failing
-   provider never aborts the scan.
-4. Each new finding is persisted by `persistFinding`: upsert the `Breach`,
-   skip if the employee is already linked, otherwise create the
-   `BreachRecord` + `Alert`, then send email and dispatch webhooks.
-5. Sleeps `RATE_LIMIT_MS` (1500 ms) between employees to stay within provider
-   rate limits.
+3. For each employee, for each active provider, waits for that provider's
+   pace, then calls `lookup()`. With `onlyIncomplete`, pairs already checked
+   are skipped.
+4. A rate limit (`429`), an outage (`5xx`) or a network error is retried up to
+   4 attempts, waiting for `Retry-After` when the source sends it, otherwise
+   2, 4 then 8 seconds. A rejected key (`401`/`403`), a requested wait over one
+   minute or an exhausted retry budget **blocks the provider for the rest of
+   the scan**: the remaining employees are marked failed without calling it.
+5. Each finding is persisted: upsert the `Breach`, then either create the
+   `BreachRecord` + `Alert` (and send email and webhooks) or, when another
+   provider already reported the same breach, corroborate the existing one.
+6. Every employee and provider pair ends as a `ScanCheck` row: `CHECKED`, or
+   `FAILED` with a reason. **A lookup that did not happen is never reported as
+   "no breach".**
 
-Returns `{ scanned, newRecords, newAlerts }`.
+Returns `{ scanned, newRecords, newAlerts, failedChecks }`.
+
+## Scan coverage
+
+While a configured provider has employees it failed or never checked, the
+**Employees** page and the dashboard show a **Scan incomplete** banner: how many
+employees each provider did not check, the last error, and a **Scan unchecked**
+button that reruns only those pairs.
+
+The employee drawer lists every configured provider with its last check, for
+example "Checked on Oct 12, 2026" or "Failed on Oct 12, 2026: API key rejected".
+
+| Reason shown | Meaning |
+| --- | --- |
+| Rate limited by the source | the plan's quota was hit; raise the rate only if the plan allows it, or wait |
+| API key rejected | the key is wrong, revoked or lacks access to that feed |
+| Source unavailable (HTTP 5xx) | the provider is down; scan again later |
+| Network error | Gardik could not reach the provider |
+| Search did not finish in time | Intelligence X did not complete the search |
 
 Active providers are loaded by `loadActiveProviders`, which decrypts each
 stored API key server-side and stamps `lastUsedAt`.
@@ -94,8 +140,9 @@ password, hashed_password, credit_card, ssn, bank_account
 
 ## Triggering a scan
 
-`POST /api/employees/scan` (any authenticated user). The route enforces three
-guards:
+`POST /api/employees/scan` (requires `employees:scan`). Send
+`{ "onlyIncomplete": true }` to rescan only the pairs not checked yet. The
+route enforces three guards:
 
 - **Rate limit:** 5 scans per company per minute, else `429`.
 - **No provider configured:** `503` with a prompt to add a key in Data API.

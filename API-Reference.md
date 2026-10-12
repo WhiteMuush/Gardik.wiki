@@ -62,9 +62,9 @@ requires a fresh step-up grant and passes the no-escalation subset check. See
 
 | Endpoint | Method | Requires | Description |
 | --- | --- | --- | --- |
-| `/api/employees/scan` | POST | `employees:scan` | Run a breach scan for the company. Rate limited 5/min, one concurrent scan per company. |
+| `/api/employees/scan` | POST | `employees:scan` | Run a breach scan for the company. Body `{ "onlyIncomplete": true }` rescans only the employee and provider pairs not checked yet. Rate limited 5/min, one concurrent scan per company. |
 
-Responses: `200 { scanned, newRecords, newAlerts }`, `429` (rate limited),
+Responses: `200 { scanned, newRecords, newAlerts, failedChecks }`, `429` (rate limited),
 `503` (no provider key), `409` (scan already running). See [[Breach Scanning]].
 
 ## Alerts
@@ -94,6 +94,7 @@ See [[Exposure Register]].
 | --- | --- | --- | --- |
 | `/api/credentials` | GET | `api_credentials:read` | List provider keys |
 | `/api/credentials` | POST | `api_credentials:manage` | Add a provider key |
+| `/api/credentials/[id]` | PATCH | `api_credentials:manage` | Set `rateLimitPerMinute` (whole number 1 to 100000), or `null` for the provider default |
 | `/api/credentials/[id]` | DELETE | `api_credentials:manage` | Remove a provider key |
 
 Keys are encrypted at rest; only `keyHint` is returned for display.

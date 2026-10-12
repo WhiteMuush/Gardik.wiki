@@ -32,6 +32,16 @@ The encryption key is missing or shorter than 32 characters. Set
 No breach-provider key is stored for the company. Add one on the **Data API**
 page (needs `api_credentials:manage`), then retry. See [[Breach Scanning]].
 
+## "Scan incomplete" banner
+
+Some employees were not checked by a provider. The banner gives the last error;
+see the reasons table in [[Breach Scanning]].
+
+- `Rate limited by the source`: the rate set on the **Data API** page is above
+  what the plan allows, or the plan's daily quota is spent. Lower the rate or
+  wait, then click **Scan unchecked**.
+- `API key rejected`: replace the key on the **Data API** page.
+
 ## Scan returns 429 or 409
 
 - `429`: more than 5 scans for the company in a minute. Wait and retry.
