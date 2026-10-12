@@ -31,6 +31,12 @@ The event shape (`WebhookEvent`) carries the severity, employee name, breach
 name, and exposed data types. Slack and Teams payloads render a summary line
 plus the exposed-data list; Teams additionally themes the card by severity.
 
+Breach names and data types come from external sources, so they are treated as
+untrusted: the email escapes them as HTML, and Slack and Teams show them as
+inline code with `&`, `<` and `>` escaped, so they never render as a link or a
+mention such as `<!channel>`. The generic `WEBHOOK` channel sends the raw values
+as JSON; a consumer that renders them must escape them itself.
+
 ## Managing channels
 
 | Endpoint | Method | Auth | Description |

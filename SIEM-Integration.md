@@ -13,6 +13,9 @@ serialization in `formatAlerts`. Pull/push logic lives in `src/lib/siem.ts`.
 | `cef` | Newline-delimited ArcSight CEF, one event per line | `text/plain` |
 | `syslog` | Newline-delimited syslog, one event per line | `text/plain` |
 
+A line break inside a breach name never splits an event: it becomes a space in
+the syslog message and the CEF header, and is escaped in CEF extension values.
+
 Each alert carries id, severity, status, message, employee email, breach name,
 and timestamp. Raw UDP/TCP syslog sockets are not used; this targets HTTP
 collectors (Splunk HEC, Microsoft Sentinel, generic).
