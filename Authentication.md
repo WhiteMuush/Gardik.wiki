@@ -114,6 +114,27 @@ before use would lock the operator out permanently. Testing for a password
 instead lets a restart reissue the invitation, while still closing the door the
 instant anybody can genuinely sign in.
 
+The other decisions behind it:
+
+- **It runs on every start, and is idempotent.** The variables usually stay in
+  the compose file, so each restart reissues the link with a fresh 24-hour
+  window (shorter than a colleague's 72 hours: a deployment finishes in one
+  sitting, and a restart costs nothing). The unredeemed invitation with the same
+  token is deleted first, because `UserInvitation.tokenHash` is unique and the
+  operator's token never changes.
+- **The audit trail stays true.** The user is looked up before the upsert, so a
+  restart records an invitation, never a second `user.create`.
+- **The token is never logged.** The operator already holds it, and a log line
+  carrying it would outlive the link in any log aggregator.
+- **The token must be at least 32 characters**, so a guessable value is refused.
+- **Nothing throws.** An unreachable database, a schema not migrated yet or a
+  half-set pair of variables each become one log line: a failed bootstrap must
+  never turn a running instance into a dead one. No variables at all is silent,
+  since that is the normal state of every running instance.
+- **Replicas race safely.** Two replicas booting together collide on a unique
+  constraint; the loser logs "Another replica bootstrapped first" instead of a
+  constraint error.
+
 ## Route protection
 
 `src/proxy.ts` protects every route except `api/auth`, static assets and
