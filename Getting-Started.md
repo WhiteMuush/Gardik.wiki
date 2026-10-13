@@ -23,6 +23,10 @@ docker compose up   # app on http://localhost:3000, database seeded
 Migrations and the demo seed run on every start, so a fresh machine is ready
 right after `git pull`.
 
+The app container runs as an unprivileged user with uid 1000, which must own
+the source folder. If your user is not 1000 (check with `id -u`), start it with
+`APP_UID=$(id -u) APP_GID=$(id -g) docker compose up`.
+
 ## Deploying the published image
 
 The sections above are for working on Gardik. To run it on a server, use the
