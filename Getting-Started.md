@@ -31,6 +31,10 @@ The demo data is fictional: invented employees on the reserved `example.com`
 domain, exposed in real public breaches as reported by Have I Been Pwned, so a
 demo scan can never reach a real person. `make down` stops the stack.
 
+`make up` runs its own database. If the host one from `make db-up` is running,
+stop it first with `make db-down`; if port 5432 is taken by another PostgreSQL,
+run `POSTGRES_PORT=5433 make up`.
+
 ## Testing the production image locally
 
 Before an image is published, run exactly that image on your machine:
