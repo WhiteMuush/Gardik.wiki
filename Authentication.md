@@ -46,6 +46,46 @@ session itself, so without an explicit check a company that enabled
 `ssoMandatory` to cut someone's access would still have let them in through the
 passkey button.
 
+## Server configuration decisions
+
+`src/lib/auth/server.ts` configures Better Auth; the policy hook lives in
+`method-policy.ts` and the environment switches in `server-env.ts`.
+
+- **Methods are refused server-side, not hidden.** Enrolling TOTP, requesting
+  an email code and registering a passkey are checked against
+  `allowedAuthMethods`. An email code is requested mid-login, before any full
+  session exists, so the company is resolved from the signed `two_factor`
+  cookie the same way Better Auth resolves the pending user.
+- **No timing equalizer on password sign-in.** The library already hashes the
+  supplied password when the address is unknown or has no password; adding a
+  second hash measured 590 ms against 350 ms and recreated the difference the
+  other way.
+- **Public sign-up is disabled** explicitly. It otherwise only failed because
+  `companyId` cannot come from a request body, a schema accident that a later
+  change could silently undo.
+- **Passwords**: bcrypt with 12 rounds like every seed script, 12 to 72
+  characters (bcrypt ignores everything past 72 bytes).
+- **`mustChangePassword` rides on the session**, so the API guard needs no
+  query per request. Setting the flag deletes the user's sessions, so a session
+  saying false was issued after it was cleared.
+- **SSO linking** does not require a confirmed local email: a pre-provisioned
+  user has none, and the trust comes from the provider's verified domain.
+- **SSO is strictly pre-provisioned** (`disableImplicitSignUp`, and
+  `requestSignUp` is never sent), domain verification is mandatory for linking,
+  and the tenant check runs on every login: on a mismatch the session row is
+  deleted before any cookie is set.
+- **`appName` is "Gardik"**, which is the issuer an authenticator app shows for
+  the TOTP entry.
+- **Rate limiting is stored in the database**, so the window is shared by every
+  instance and survives a deploy. It is disabled only when `E2E=1` *and* the
+  base URL is loopback, so a leaked `E2E=1` in production does nothing; an
+  unset base URL never counts as loopback.
+- **Test-only trusted origins**: under Vitest (`NODE_ENV=test`, which nothing
+  else sets) `http://127.0.0.1:*` is trusted so the SSO plugin's SSRF guard lets
+  the local stub identity provider through.
+- **Passkeys** take their relying-party ID and origin from the base URL, so a
+  passkey registered under one host cannot be used under another.
+
 ## Two-factor enrollment gate
 
 `src/lib/auth/two-factor-gate.ts` decides whether a signed-in user is routed to
