@@ -27,6 +27,18 @@ type DirectoryUser = {
 | `OKTA` | `okta.ts` | `domain`, `apiToken` |
 | `SCIM` | inbound push | `bearerToken` (see [[SCIM Provisioning]]) |
 
+Which users each connector keeps:
+
+| Connector | Users synced | Email used |
+| --- | --- | --- |
+| Entra ID | enabled accounts | `mail`; users without a mailbox are skipped |
+| Google Workspace | active (not suspended) users of `domain` | `primaryEmail` |
+| LDAP | entries matching `userFilter` (default `(objectClass=person)`) | first `mail` value when there are several (since 1.5.0) |
+| AWS Identity Store | all users | primary email, else the first one, else the user name only when it is a valid email (since 1.5.0) |
+| Okta | active users | profile `email`, else `login` |
+
+Emails are lowercased.
+
 All config blobs are encrypted at rest with AES-256-GCM before being stored in
 `DirectoryConnection.encryptedConfig`. See [[Security]].
 
