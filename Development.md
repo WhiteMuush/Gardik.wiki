@@ -13,7 +13,7 @@ make check                         # npm run check, then the production build
 
 `npm run check` runs, and reports every failure in one pass:
 
-- lint with zero warnings, source files capped at 500 lines;
+- lint with zero warnings, code files capped at 200 lines (tests included);
 - Prettier formatting (`npm run format` fixes it);
 - type check and Prisma schema validation;
 - unit tests with a coverage floor on `src/lib` (it can only go up);
