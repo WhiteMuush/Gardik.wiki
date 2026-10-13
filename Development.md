@@ -100,7 +100,7 @@ scans). This catches issues before you push.
 - The Prisma client regenerates on `npm install` (`postinstall`).
 - `npm run dev` only **warns** about pending migrations; it never applies them.
   Run `npm run db:migrate` yourself after pulling a new migration. The Docker
-  path (`docker compose up`) applies migrations and seeds on every start.
+  path (`make up`) applies migrations and seeds on every start.
 
 See [[Getting Started]] for environment setup and [[Configuration]] for
 variables.

@@ -100,5 +100,6 @@ src/
 prisma/
   schema.prisma             Data model
   migrations/               SQL migrations
-  seed.ts, seed.dev.ts      Admin + demo seeders
+  seed.ts, seed.demo.ts     Admin + fictional demo seeders
+  demo/                     Demo people and public breaches
 ```

@@ -16,8 +16,8 @@ Needs only Docker, no Node on the host. Builds the app, starts PostgreSQL,
 applies migrations and seeds demo data in one command.
 
 ```bash
-make env            # create .env.local with generated secrets
-docker compose up   # app on http://localhost:3000, database seeded
+make env   # create .env.local with generated secrets
+make up    # app on http://localhost:3000 with hot reload, database seeded
 ```
 
 Migrations and the demo seed run on every start, so a fresh machine is ready
@@ -25,7 +25,25 @@ right after `git pull`.
 
 The app container runs as an unprivileged user with uid 1000, which must own
 the source folder. If your user is not 1000 (check with `id -u`), start it with
-`APP_UID=$(id -u) APP_GID=$(id -g) docker compose up`.
+`APP_UID=$(id -u) APP_GID=$(id -g) make up`.
+
+The demo data is fictional: invented employees on the reserved `example.com`
+domain, exposed in real public breaches as reported by Have I Been Pwned, so a
+demo scan can never reach a real person. `make down` stops the stack.
+
+## Testing the production image locally
+
+Before an image is published, run exactly that image on your machine:
+
+```bash
+make image        # build it from Dockerfile, run it on http://localhost:3001 with its own database
+make image-scan   # Trivy scan of the image, HIGH and CRITICAL
+make image-down   # stop it and wipe its database and generated secrets
+```
+
+`make image` generates the secrets, starts the image like a real deployment and
+prints the invite link that sets the password of `admin@example.com`. It runs
+next to `make up`, on another port. Set `IMAGE_PORT` to use one other than 3001.
 
 ## Deploying the published image
 
@@ -132,7 +150,7 @@ npx prisma migrate dev --name <change>
 | `npm run db:down` | Stop the container |
 | `npm run db:migrate` | Apply pending migrations (`prisma migrate deploy`) |
 | `npm run seed` | Seed only the admin account |
-| `npm run seed:dev` | Reseed full demo data (breaches, employees, alerts) |
+| `npm run seed:dev` | Seed the admin, then the fictional demo data (breaches, employees, alerts); safe to rerun |
 
 ## Without Docker
 
