@@ -6,8 +6,8 @@ running app with seeded demo data.
 ## Prerequisites
 
 - **Docker** for the database, and for the one-command Docker path below.
-- **Node.js 26** (pinned via `.nvmrc`; the `engines` field also accepts 22.9 or
-  later) only when running on the host. The `make` targets select it
+- **Node.js 26** (pinned via `.nvmrc` and `engines`) only when running on the
+  host. The `make` targets select it
   automatically via nvm.
 
 ## With Docker (recommended)
@@ -72,7 +72,7 @@ make run     # start the dev server
 ```
 
 `make doctor` diagnoses the setup and can auto-fix common issues, including
-creating `.env.local` and switching to Node 22. The underlying npm steps work
+creating `.env.local` and switching to Node 26. The underlying npm steps work
 too:
 
 ```bash

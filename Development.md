@@ -4,14 +4,31 @@ How to contribute to Gardik and pass the gates CI enforces.
 
 ## Local gates
 
-Run the same checks CI does, in this order, before proposing changes:
+One command runs every quality gate, the same one CI runs:
 
 ```bash
-npm run lint -- --max-warnings 0   # zero warnings allowed
-npx tsc --noEmit                   # type check
-npx prisma validate                # when prisma/ changes
+npm run check                      # every gate below, about 30 seconds
+make check                         # npm run check, then the production build
+```
+
+`npm run check` runs, and reports every failure in one pass:
+
+- lint with zero warnings, source files capped at 500 lines;
+- Prettier formatting (`npm run format` fixes it);
+- type check and Prisma schema validation;
+- unit tests with a coverage floor on `src/lib` (it can only go up);
+- knip: unused files, exports, scripts and dependencies;
+- version consistency: the Node major of `.nvmrc` everywhere, no hardcoded
+  release number in the README;
+- license gate, production `npm audit`, ASCII-only tree.
+
+The **pre-push hook runs it**, so a push that would fail CI is stopped
+locally. Do not bypass it with `--no-verify`.
+
+Tests that need more than the unit suite:
+
+```bash
 npm run build                      # build without real secrets
-npm test                           # vitest unit tests
 npm run test:integration           # vitest integration tests (needs the DB)
 npm run test:e2e                   # playwright end-to-end
 ```
@@ -19,7 +36,10 @@ npm run test:e2e                   # playwright end-to-end
 Unit tests sit next to the code as `*.test.ts`; integration tests that need a
 real database use `*.itest.ts` and run under a separate Vitest config.
 
-Respect the existing Prettier config; do not reformat unrelated lines.
+Format with Prettier (`npm run format`); the check rejects unformatted files.
+The pure formatting commit is listed in `.git-blame-ignore-revs`; run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once so local
+`git blame` skips it too (GitHub already does).
 
 ## Conventions (from AGENTS.md)
 
