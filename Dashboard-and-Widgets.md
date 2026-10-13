@@ -79,6 +79,12 @@ Both run inside a custom `react-grid-layout` compactor in `DashboardCanvas`; the
 pure layout maths are unit-tested in `dashboardLayoutUtils.ts`
 (`findSwapTarget`, `squeezeResize`).
 
+- Every preset change goes through `saveRequest` (`src/lib/save-request.ts`).
+  When the server refuses or the network fails, a bar says the change was not
+  saved and offers **Retry**, which replays the whole action. Rename and delete
+  only apply once the server accepts, so the screen never shows a state the
+  server does not have.
+
 ## Presets
 
 Presets capture a named layout + widget set, scoped either `PERSONAL` (one
@@ -88,8 +94,8 @@ user) or `COMPANY` (shared). The active preset is tracked on
 | Endpoint | Action |
 | --- | --- |
 | `GET/POST /api/dashboard/presets` | List / create presets |
-| `PATCH/DELETE /api/dashboard/presets/[id]` | Rename / delete a preset |
-| `POST /api/dashboard/presets/[id]/activate` | Make a preset the active layout |
+| `PUT/DELETE /api/dashboard/presets/[id]` | Save layout, widgets or name / delete a preset |
+| `PATCH /api/dashboard/presets/[id]/activate` | Make a preset the active layout |
 
 ## Risk score
 
