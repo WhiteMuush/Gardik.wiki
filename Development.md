@@ -22,6 +22,18 @@ make check                         # npm run check, then the production build
   release number in the README;
 - license gate, production `npm audit`, ASCII-only tree.
 
+The license gate (`scripts/check-licenses.mjs`, `npm run licenses`) works this way:
+
+- It reads `package-lock.json`, not `node_modules`: every lock entry carries its
+  license, so the result needs no install and is the same on every platform,
+  whereas `node_modules` holds different optional binaries on Linux and macOS.
+- It covers the runtime tree only. Entries marked `dev: true` never reach a
+  deployed artifact: a copyleft build tool is not a distribution problem, a
+  copyleft runtime dependency is.
+- It is an allowlist. A license nobody reviewed fails the check and must be
+  added on purpose, so a new AGPL transitive stops a merge instead of landing
+  unnoticed. `npm run licenses:write` regenerates `THIRD-PARTY-NOTICES.md`.
+
 The **pre-push hook runs it**, so a push that would fail CI is stopped
 locally. Do not bypass it with `--no-verify`.
 
