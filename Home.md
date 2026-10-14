@@ -55,7 +55,8 @@ Identity provider  ->  Employee directory  ->  Breach scan  ->  Alerts + Dashboa
 
 ## Tech stack
 
-- **Next.js 16** (App Router), **React 19**, **TypeScript** strict mode
+- **Next.js 16** (App Router), **React 19**, **TypeScript** strict mode with
+  `noUncheckedIndexedAccess`
 - **Prisma 7** with **PostgreSQL**
 - **Better Auth** (SSO via OIDC, passkeys, TOTP)
 - **Tailwind CSS**, Recharts, react-grid-layout, dnd-kit
