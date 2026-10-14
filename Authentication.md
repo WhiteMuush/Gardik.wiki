@@ -119,6 +119,14 @@ opened on read without the call sites having to think about it.
 email's company has a verified provider, so it can send the user to the right
 place. It is deliberately unauthenticated, since there is no session yet.
 
+The answer comes from the address's domain alone, never from whether an account
+exists. Resolving through the `User` row once turned the login form into an
+account directory: typing addresses and reading `sso: true` told anyone who had
+an account. A domain reveals nothing personal, and a provider only counts once
+`domainVerified` is set through DNS, so a company cannot capture another
+company's users. Two verified providers on one domain fall back to a password
+rather than guessing which company to send the user to.
+
 ## Invitations and forced rotation
 
 New users are invited rather than created with a password
@@ -153,6 +161,22 @@ An administrator can force a rotation with
 `User.mustChangePassword`. A user in that state is refused by the normal guard
 everywhere except `POST /api/account/password`, which re-verifies the current
 password before writing the new one.
+
+- **Changing a password is not self-service.** That endpoint only works under a
+  rotation an administrator required, and the rule is enforced on the server,
+  since any HTTP client can call the route. Every other session dies with the
+  old password, while the caller's own session survives.
+- **Requiring a rotation drops the user's sessions** in the same transaction, so
+  the flag is always seen and an intruder's session is cut off. An SSO-only
+  account has no password, so it cannot be flagged.
+- **`/secure`** settles what a user owes (rotation, then a mandatory second
+  factor) one step at a time, outside the dashboard shell. The layout redirect
+  there is a courtesy: the API guard is the control.
+- **No temporary passwords.** `POST /api/users/[id]/invite` issues a
+  single-use link, so nobody but the invitee ever learns the password. It
+  requires a step-up, and is refused when the company's sign-in policy forbids
+  passwords. Without a mail provider the link is returned to the administrator,
+  which production refuses: a deployment must configure email.
 
 ## The first administrator
 
