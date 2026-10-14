@@ -8,7 +8,7 @@ One command runs every quality gate, the same one CI runs:
 
 ```bash
 npm run check                      # every gate below, under a minute
-make check                         # npm run check, then the production build
+make check                         # npm run check, integration tests, schema drift, build
 ```
 
 `npm run check` runs, and reports every failure in one pass:
@@ -33,6 +33,17 @@ make check                         # npm run check, then the production build
 The scanners must be installed locally (`gitleaks`, `shellcheck`, `trivy`): a
 missing one fails its gate rather than skipping it. CI installs pinned versions
 in the quality job.
+
+`make check` adds what needs the local database (`make db-up`):
+
+- the integration tests (`npm run test:integration`, about 40 seconds), which
+  read `.env.local` like `prisma.config.ts` does;
+- the schema drift check (`scripts/check-schema-drift.mjs`): `prisma migrate
+  diff` replays `prisma/migrations` in a `<database>_shadow` database it creates
+  once, and fails when the result differs from `schema.prisma`, that is a schema
+  change committed without its migration.
+
+E2E and CodeQL stay in CI only, too heavy for a local run.
 
 The license gate (`scripts/check-licenses.mjs`, `npm run licenses`) works this way:
 
