@@ -157,6 +157,9 @@ The critical set is:
 password, hashed_password, credit_card, ssn, bank_account
 ```
 
+HIBP reports plural labels (`Passwords`, `Credit cards`, `Bank account
+numbers`, `Social security numbers`), so its provider maps them onto these keys.
+
 | Critical types in the finding | Severity |
 | --- | --- |
 | 2 or more | `CRITICAL` |
