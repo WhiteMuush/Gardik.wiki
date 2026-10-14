@@ -23,7 +23,9 @@ make check                         # npm run check, integration tests, schema dr
 - knip: unused files, exports, scripts and dependencies;
 - version consistency: the Node major of `.nvmrc` everywhere, no hardcoded
   release number in the README;
-- license gate, production `npm audit`, ASCII-only tree;
+- license gate, production `npm audit`, ASCII-only tree (the commit hook only
+  sees added lines, and French comments, box-drawing separators and em dashes
+  had slipped in before it existed);
 - gitleaks over the whole git history, shellcheck over every shell script, and
   a Trivy config scan of the Dockerfiles (HIGH and CRITICAL). Trivy has no
   scanner for compose files, so `compose.yml` is not covered;
@@ -81,7 +83,8 @@ The pure formatting commit is listed in `.git-blame-ignore-revs`; run
 - **Scope discipline:** fix only what is asked, no adjacent refactors, no
   premature abstractions, no feature flags or compat shims for removed code.
 - **Comments:** only when the *why* is non-obvious, as one sentence on one
-  line. The added-line checks block any longer comment block.
+  line. The added-line checks block any longer comment block in JS, TS and
+  shell scripts.
 - **Error handling:** validate only at system boundaries (user input, external
   APIs); trust framework guarantees.
 - **ASCII only** in source and docs. No em dash, no accented characters. The
