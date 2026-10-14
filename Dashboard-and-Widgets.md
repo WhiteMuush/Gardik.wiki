@@ -50,6 +50,14 @@ Twenty widgets ship in the registry; eight are visible by default.
 Hidden widgets are available from the **Widget Library** and can be added to
 any layout.
 
+## Breach widgets
+
+The widgets of the `breaches` category (Incident Timeline, Breach Sources, Data
+Types, Breach Origin, Breach Timeline, Top Breaches, Data Type Radar) read every
+breach record, like the counters of Key Metrics. That includes a breach added by
+hand and one reported by a provider that is no longer connected. Choosing a
+source in a widget's settings narrows that widget to the provider's records.
+
 ## Layout and persistence
 
 - The grid is rendered by `DashboardCanvas` using `react-grid-layout`, with
