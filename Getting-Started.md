@@ -35,6 +35,10 @@ demo scan can never reach a real person. `make down` stops the stack.
 stop it first with `make db-down`; if port 5432 is taken by another PostgreSQL,
 run `POSTGRES_PORT=5433 make up`.
 
+Every port the local stack publishes (app, database, `make image`) is bound to
+`127.0.0.1`, so the default database password is never reachable from the
+network.
+
 ## Testing the production image locally
 
 Before an image is published, run exactly that image on your machine:
