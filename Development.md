@@ -7,7 +7,7 @@ How to contribute to Gardik and pass the gates CI enforces.
 One command runs every quality gate, the same one CI runs:
 
 ```bash
-npm run check                      # every gate below, about 30 seconds
+npm run check                      # every gate below, under a minute
 make check                         # npm run check, then the production build
 ```
 
@@ -23,7 +23,16 @@ make check                         # npm run check, then the production build
 - knip: unused files, exports, scripts and dependencies;
 - version consistency: the Node major of `.nvmrc` everywhere, no hardcoded
   release number in the README;
-- license gate, production `npm audit`, ASCII-only tree.
+- license gate, production `npm audit`, ASCII-only tree;
+- gitleaks over the whole git history, shellcheck over every shell script, and
+  a Trivy config scan of the Dockerfiles (HIGH and CRITICAL). Trivy has no
+  scanner for compose files, so `compose.yml` is not covered;
+- the commit content checks of the hooks, re-run over the branch since
+  `origin/develop`, so a commit made with `--no-verify` is still caught.
+
+The scanners must be installed locally (`gitleaks`, `shellcheck`, `trivy`): a
+missing one fails its gate rather than skipping it. CI installs pinned versions
+in the quality job.
 
 The license gate (`scripts/check-licenses.mjs`, `npm run licenses`) works this way:
 
