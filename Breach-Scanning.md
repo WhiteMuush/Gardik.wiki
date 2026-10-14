@@ -159,6 +159,9 @@ password, hashed_password, credit_card, ssn, bank_account
 
 HIBP reports plural labels (`Passwords`, `Credit cards`, `Bank account
 numbers`, `Social security numbers`), so its provider maps them onto these keys.
+Rows stored before that fix are rewritten by the migration
+`20261014120000_canonical_hibp_data_classes`, which also raises the alerts the
+plural labels had kept too low (never lowers one).
 
 | Critical types in the finding | Severity |
 | --- | --- |
