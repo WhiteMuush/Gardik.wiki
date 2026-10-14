@@ -57,7 +57,8 @@ The pure formatting commit is listed in `.git-blame-ignore-revs`; run
 
 - **Scope discipline:** fix only what is asked, no adjacent refactors, no
   premature abstractions, no feature flags or compat shims for removed code.
-- **Comments:** only when the *why* is non-obvious. No multi-line docstrings.
+- **Comments:** only when the *why* is non-obvious, as one sentence on one
+  line. The added-line checks block any longer comment block.
 - **Error handling:** validate only at system boundaries (user input, external
   APIs); trust framework guarantees.
 - **ASCII only** in source and docs. No em dash, no accented characters. The
@@ -89,7 +90,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 | --- | --- | --- |
 | **CI** (`ci.yml`) | push + PR to `main` and `develop` | quality (lint, types, schema), test, build, aggregated `ci` gate |
 | **Security** (`security.yml`) | push + PR + weekly | npm audit, Gitleaks, TruffleHog, dependency review |
-| **Compliance** (`compliance.yml`) | PR to `main` | PR-title check, added-line content checks, CODEOWNERS check |
+| **Compliance** (`compliance.yml`) | PR to `main` and `develop` | PR-title check, added-line content checks, CODEOWNERS check |
 | **CodeQL** (`codeql.yml`) | push + PR | static analysis |
 
 The `ci` job is the aggregate status check required by branch protection; it is
