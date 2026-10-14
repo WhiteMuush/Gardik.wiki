@@ -25,6 +25,24 @@ Each section has a matching UI component in `src/components/reports/`
 `TrendsSection`, `ComplianceSection`, `KeyFindingsSection`), composed by
 `ReportCanvas` with a `ReportToolbar` and `ReportFilterBar`.
 
+## Report canvas
+
+`ReportCanvas` lays the sections out with `react-grid-layout`, the dashboard's
+engine, and fits each tile's height to its content. Every rule below exists
+because an earlier version looped forever ("Maximum update depth exceeded"):
+
+- Heights are measured on a natural-height probe (`data-measure` in
+  `ReportSection`), not on the stretched cell, so a manual grow never raises the
+  floor. That measured height becomes the tile's `minH`.
+- Re-measuring runs only when widths change, never on height, and in the next
+  animation frame, so setting a height cannot trigger another measure.
+- The container width is floored and changes under 2px are ignored, since a
+  1px overflow toggles a scrollbar that shrinks the container again.
+- `sameLayout` bails out of `onLayoutChange` when nothing moved, since the grid
+  fires it on every new layout prop.
+- Reset seeds the default layout with the heights already measured, so rows
+  pack at their true height without a collapse-and-regrow flicker.
+
 ## Filters
 
 Filters are defined in `reports/filters.ts` (`ReportFilters`, with an

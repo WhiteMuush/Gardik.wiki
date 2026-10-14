@@ -103,6 +103,14 @@ so literal private addresses (IPv4-mapped v6 included) are refused, and the
 hostname is resolved again before each delivery so DNS rebinding cannot repoint
 a saved endpoint. See [[Notifications]].
 
+## Password fields
+
+`PasswordInput` (`src/components/ui/password-input.tsx`) refuses copy, cut and
+drag, the usual way a password leaves a borrowed machine for a chat window or a
+clipboard manager. Paste stays allowed, since password managers fill fields that
+way. It stops the casual path only: anyone at the keyboard can still read the
+value from the devtools.
+
 ## Browser-side headers
 
 Baseline headers are set on every response in `next.config.ts`
