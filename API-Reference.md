@@ -3,9 +3,9 @@
 All endpoints are Next.js route handlers under `src/app/api/`. Unless noted,
 they return JSON and require an authenticated session.
 
-Authorization is permission-based. Each mutating route is mapped to the
+Authorization is permission-based. Each route handler is mapped to the
 permission it requires in `src/lib/rbac/route-permissions.ts`, and a coverage
-test fails the build if a mutating route is missing from that map. Guards come
+test fails the build if a handler is missing from that map. Guards come
 from `src/lib/apiAuth.ts` (`requireAuth`, `requirePermission`). See
 [[Roles and Permissions]].
 

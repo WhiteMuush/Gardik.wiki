@@ -45,7 +45,7 @@ See [[Authentication]].
 All API authorization goes through one module (`apiAuth.ts`) with two guards,
 `requireAuth` and `requirePermission`. Authorization is permission-based over a
 frozen vocabulary of 36 permissions; the old ADMIN / VIEWER enum is gone. A
-coverage test fails the build if a mutating route is not mapped to a permission.
+coverage test fails the build if any route handler is not mapped to a permission.
 Queries are always scoped by `companyId` so tenants are isolated.
 
 Three controls limit privilege escalation:
@@ -76,8 +76,20 @@ Failures (missing token, unknown connection, unreadable config) all return
 `src/lib/rateLimit.ts` is a fixed-window counter backed by PostgreSQL (the
 `RateLimit` and `ApiRateLimit` tables) rather than a per-process map, so the
 limit holds across instances. Scans are capped at 5 per company per minute; the
-data API and the SIEM feed have their own windows. Expired rows are swept on
-write.
+data API and the SIEM feed have their own windows. Expired rows are pruned by
+the cron route.
+
+- **One statement** does the whole count, so two simultaneous requests cannot
+  both read a stale count and both pass.
+- **`now() at time zone 'utc'`**, never a bare `now()`. Prisma writes `reset` as
+  UTC digits into a `timestamp without time zone`, and comparing it with a bare
+  `now()` coerces it to the session timezone: ahead of UTC every window read as
+  expired and nothing was refused, behind UTC windows never rolled over. CI runs
+  in UTC, so the integration tests pin a timezone with `SET LOCAL`.
+- **A per-account ceiling** of 120 API calls per window (`API_RATE_LIMIT`) is
+  applied in `requirePermission`, so no route can forget it. A person loading
+  pages never reaches it, a script hammering an endpoint does. Sign-in,
+  invitations, password changes, step-up and scans keep a stricter limit on top.
 
 ## Outbound notification safety
 
@@ -85,8 +97,11 @@ Webhook dispatch (`src/lib/webhooks.ts`) only fires for events at or above each
 webhook's `minSeverity`, decrypts URLs only at send time, and swallows network
 errors so a dead endpoint never breaks a scan. Target URLs are validated against
 SSRF (`src/lib/ssrf.ts`) before they are stored, so a webhook cannot be pointed
-at internal addresses to make the server probe its own network. See
-[[Notifications]].
+at internal addresses to make the server probe its own network. Forcing https
+blocks the http-only cloud metadata endpoint but not an internal host behind TLS,
+so literal private addresses (IPv4-mapped v6 included) are refused, and the
+hostname is resolved again before each delivery so DNS rebinding cannot repoint
+a saved endpoint. See [[Notifications]].
 
 ## Browser-side headers
 

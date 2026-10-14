@@ -129,6 +129,24 @@ New users are invited rather than created with a password
 - Only a hash of the token is stored, in `UserInvitation`.
 - The invitee sets a password between **12 and 72 characters**. The upper bound
   is not cosmetic: bcrypt truncates at 72 bytes.
+- The token is 32 random bytes and only its SHA-256 hash is stored. bcrypt
+  would add nothing on 256 bits of entropy and would slow the accept endpoint,
+  which must stay fast enough to rate-limit.
+- Issuing an invitation voids every outstanding one for that user, so a resend
+  after a suspected leak retires the leaked link. An invitation whose email
+  cannot be delivered is voided, and none is issued when the company mandates
+  SSO.
+- Redeeming claims the token in one conditional update, so two simultaneous
+  requests cannot both succeed. It verifies the email, clears a forced rotation
+  and ends every session of the user, since an invitation is also the recovery
+  path for a compromised account. Unknown, used and expired tokens all get the
+  same answer, so the endpoint cannot be probed.
+
+Password re-verification outside sign-in (step-up, forced rotation) is held to
+a 350 ms floor applied to the whole check (`src/lib/auth/password-timing.ts`).
+When there is no stored hash, a real bcrypt comparison against a dummy hash is
+burned instead of returning early, so the clock never tells "no password" from
+"wrong password".
 
 An administrator can force a rotation with
 `POST /api/users/[id]/require-password-change`, which sets

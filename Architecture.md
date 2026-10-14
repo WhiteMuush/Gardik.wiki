@@ -35,7 +35,7 @@ integrations: alerts, credentials, dashboard config/presets, directory
 connections, employee scans, report export, roles and users, SSO, audit, SCIM,
 and webhooks. Every route authorizes through a single guard module
 (`src/lib/apiAuth.ts`), which resolves the caller's permissions rather than a
-role name. A coverage test fails the build if a mutating route is not mapped in
+role name. A coverage test fails the build if any route handler is not mapped in
 `src/lib/rbac/route-permissions.ts`. See [[Roles and Permissions]].
 
 **Library modules (`src/lib`).** Server-only business logic, grouped by domain:

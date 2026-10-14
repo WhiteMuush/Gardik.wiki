@@ -15,7 +15,7 @@ Gardik is configured entirely through environment variables, loaded from
 
 | Variable | Purpose |
 | --- | --- |
-| `BETTER_AUTH_URL` | Base URL of the app. Override only if you are not on `http://localhost:3000`. |
+| `BETTER_AUTH_URL` | Base URL of the app. Override only if you are not on `http://localhost:3000`. The former name `AUTH_URL` is still read, and wins when both are set, for deployments provisioned before the rename. |
 | `HIBP_API_KEY` | Enables Have I Been Pwned breach lookups. (Per-company keys can also be stored in the app via Data API.) |
 | `RESEND_API_KEY` | Enables email alerts to company admins on new breach exposures. |
 | `EMAIL_FROM` | Sender for alert emails, e.g. `Gardik <alerts@yourdomain.com>`. |

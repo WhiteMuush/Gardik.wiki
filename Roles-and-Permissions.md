@@ -29,7 +29,7 @@ domain be subdivided later without breaking a role that held the broader grant.
 | Audit | `audit:read` |
 
 Adding a feature means adding its permissions to that file. A coverage test
-fails the build if a mutating API route is not mapped to a permission.
+fails the build if any API route handler is not mapped to a permission.
 
 ## Built-in role presets
 
@@ -64,6 +64,36 @@ Page-level guards use `src/lib/rbac/guard-page.ts`, and the route-to-permission
 map lives in `src/lib/rbac/route-permissions.ts`. See [[API Reference]] for the
 full matrix.
 
+## Page guards
+
+`guardPage(permission)` must be the first awaited statement of a gated page.
+The dashboard layout checks too, but Next renders the page anyway, so a page
+that queries before its guard has already put the data in the response. This
+was measured: with only the layout check, a role without `employees:read` still
+received every employee address in the HTML of `/employees`.
+
+`PAGE_PERMISSIONS` (`src/lib/rbac/page-permissions.ts`) maps each page to its
+permission, and the longest declared prefix wins, so nested pages inherit their
+section's rule. An undeclared page resolves to null, which callers treat as a
+refusal: a page added without an entry is inaccessible rather than unguarded.
+
+After sign-in, `landingPath` sends the user to the first section root their
+role can open, rather than a hardcoded `/dashboard` that a role without
+`dashboard:read` would meet as a refusal. The own-account pages are the floor.
+
+## Coverage tests
+
+- **Routes** (`route-coverage.test.ts`): every exported handler, GET included,
+  must be mapped. A GET on a bare session check beside a gated POST once let
+  eight read endpoints serve company data to a role holding nothing.
+- **Pages** (`page-permissions.test.ts`): every mapped page calls `guardPage`
+  with its permission.
+- **Links** (`link-coverage.test.ts`): a component linking to a gated route or
+  page must receive the permission to gate that link, and no code redirects to
+  a gated page. It proves the means to gate exists, not that the right
+  permission was used: it catches the omission that once shipped buttons
+  pointing at refusals.
+
 ## Escalation controls
 
 Three rules stop a role manager from quietly becoming more powerful than they
@@ -79,11 +109,19 @@ can do what: `roles:manage`, `users:manage`, `sso:config`, `sso:role_map`.
 Handing any of them out, or creating a role that holds one, additionally
 requires a fresh step-up re-authentication.
 
+**One grant rule** (`src/lib/rbac/grant-role.ts`). Role reassignment and the
+creation of a pre-provisioned account both call `assertMayGrantRole`. Account
+creation once checked neither rule, so a holder of `users:manage` could create
+an Administrator and take it over through the invitation.
+
 **Step-up re-auth** (`src/lib/rbac/step-up.ts`). The user re-enters their
 password at `POST /api/rbac/step-up`, which writes a `StepUpGrant` valid for 5
 minutes. Escalation-sensitive calls fail with
 `403 { error: "Step-up required", code: "STEP_UP_REQUIRED" }` until a valid
 grant exists, so the UI can open a re-auth dialog instead of a dead end.
+The password check costs the same whatever the outcome, since a fast refusal
+for a password-less account would reveal which accounts have a password worth
+attacking.
 
 **Last-admin protection** (`src/lib/rbac/last-admin.ts`). A company must always
 keep at least one user holding `roles:manage`, otherwise it locks itself out of
