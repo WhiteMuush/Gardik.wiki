@@ -114,13 +114,14 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 | Workflow | Trigger | Jobs |
 | --- | --- | --- |
-| **CI** (`ci.yml`) | push + PR to `main` and `develop` | quality (lint, types, schema), test, build, aggregated `ci` gate |
-| **Security** (`security.yml`) | push + PR + weekly | npm audit, Gitleaks, TruffleHog, dependency review |
+| **CI** (`ci.yml`) | push + PR to `main` and `develop` | quality (`npm run check`), build, integration (UTC and Europe/Paris), e2e (Playwright), aggregated `ci` gate |
+| **Security** (`security.yml`) | push + PR + weekly | npm audit, license gate, Gitleaks, TruffleHog, dependency review |
 | **Compliance** (`compliance.yml`) | PR to `main` and `develop` | PR-title check, added-line content checks, CODEOWNERS check |
 | **CodeQL** (`codeql.yml`) | push + PR | static analysis |
+| **Docker image** (`docker-publish.yml`) | `vX.Y.Z` tag, or manual for `edge` | waits for approval (`dockerhub` environment), then build, Trivy scan, push to Docker Hub |
 
-The `ci` job is the aggregate status check required by branch protection; it is
-green only when quality, test, and build all pass.
+The `ci` job is the aggregate status check; it is green only when quality,
+build, integration and e2e all pass. Merge a PR only when it is green.
 
 ## Git hooks
 
@@ -130,11 +131,11 @@ scans). This catches issues before you push.
 
 ## Project conventions worth knowing
 
-- Node is pinned to 26 (`.nvmrc`); `engines` also accepts 22. The `make`
+- Node is pinned to 26 (`.nvmrc` and `engines`). The `make`
   targets select it automatically via nvm, so they work even when your shell's
   default Node differs; otherwise run `nvm use`.
 - The seed and re-encryption scripts load `.env.local` through Node's own
-  `--env-file-if-exists` flag, which needs Node 22.9 or later. Shell variables
+  `--env-file-if-exists` flag. Shell variables
   still win over the file, and a missing file is not an error.
 - The Prisma client regenerates on `npm install` (`postinstall`).
 - `npm run dev` only **warns** about pending migrations; it never applies them.

@@ -5,9 +5,11 @@ employees' data has surfaced in known breaches, with severity-based alerting
 and a customizable security dashboard.
 
 > ### Status
-> v1.2.2. The production readiness checklist was completed for v1.0.0: stable
-> migrations, backups with a tested restore, no plaintext secrets, a healthcheck,
-> a logging policy and a strict CSP. See `docs/production-readiness.md` in the
+> The current version and its changes are on the
+> [Releases page](https://github.com/WhiteMuush/Gardik/releases). The
+> production readiness checklist was completed for v1.0.0: stable migrations,
+> backups with a tested restore, no plaintext secrets, a healthcheck, a logging
+> policy and a strict CSP. See `docs/production-readiness.md` in the
 > repository.
 
 ---
