@@ -121,7 +121,8 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 | **Docker image** (`docker-publish.yml`) | `vX.Y.Z` tag, or manual for `edge` | waits for approval (`dockerhub` environment), then build, Trivy scan, push to Docker Hub, and a check that the pushed image is the scanned one |
 
 The `ci` job is the aggregate status check; it is green only when quality,
-build, integration and e2e all pass. Merge a PR only when it is green.
+build, integration and e2e all pass. The `protect-main-develop` ruleset requires it
+on `main` and `develop`, so a red pull request cannot be merged.
 
 ## Git hooks
 
