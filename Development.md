@@ -118,7 +118,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 | **Security** (`security.yml`) | push + PR + weekly | npm audit, license gate, Gitleaks, TruffleHog, dependency review |
 | **Compliance** (`compliance.yml`) | PR to `main` and `develop` | PR-title check, added-line content checks, CODEOWNERS check |
 | **CodeQL** (`codeql.yml`) | push + PR | static analysis |
-| **Docker image** (`docker-publish.yml`) | `vX.Y.Z` tag, or manual for `edge` | waits for approval (`dockerhub` environment), then build, Trivy scan, push to Docker Hub |
+| **Docker image** (`docker-publish.yml`) | `vX.Y.Z` tag, or manual for `edge` | waits for approval (`dockerhub` environment), then build, Trivy scan, push to Docker Hub, and a check that the pushed image is the scanned one |
 
 The `ci` job is the aggregate status check; it is green only when quality,
 build, integration and e2e all pass. Merge a PR only when it is green.
