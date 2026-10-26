@@ -124,6 +124,11 @@ The `ci` job is the aggregate status check; it is green only when quality,
 build, integration and e2e all pass. The `protect-main-develop` ruleset requires it
 on `main` and `develop`, so a red pull request cannot be merged.
 
+Every action in the workflows is pinned to a full commit SHA, with its version in
+a comment (`uses: actions/checkout@<sha> # v7.0.1`). The repository setting that
+requires it is on, so a workflow that references an action by tag or branch fails
+before it starts. Dependabot keeps the SHA and the comment up to date.
+
 ## Git hooks
 
 `npm install` runs `prepare` (`.githooks/install.sh`), wiring local hooks that
