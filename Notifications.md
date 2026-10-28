@@ -5,6 +5,14 @@ channels. A channel is a `Webhook` row with a `channel` type; delivery logic
 lives in `src/lib/webhooks.ts` and the per-channel payload builders in
 `src/lib/notify/payloads.ts`.
 
+## In the app
+
+The **Notifications** page has two tabs. **Real-time alerts** lists the
+channels with what each one sends ("High and above", "All alerts"...), its
+status, and **Test**, **Pause** and **Delete** (with a confirmation); **Add
+channel** opens a labelled form. **Scheduled reports** does the same for report
+schedules (see [[Reports]]).
+
 ## Channels
 
 A single model (`Webhook`) backs every channel. The `channel` field selects how

@@ -76,7 +76,8 @@ used both for on-demand download and as an attachment on scheduled deliveries.
 
 A report can be emailed on a recurring schedule. The model is `ReportSchedule`
 (`frequency` `WEEKLY` or `MONTHLY`, a `recipients` list, a `sections` list, and
-an `enabled` flag); logic lives in `src/lib/reportSchedules.ts`.
+an `enabled` flag); logic lives in `src/lib/reportSchedules.ts`. Schedules are
+managed in the **Scheduled reports** tab of the Notifications page.
 
 `runDueReportSchedules` (invoked from the cron endpoint) sends every enabled
 schedule whose interval has elapsed, attaching both the PDF and a full-report

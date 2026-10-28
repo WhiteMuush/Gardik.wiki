@@ -11,7 +11,8 @@ in `src/lib/remediation.ts` (orchestration) and
 ## Enabling
 
 Remediation is gated by `Company.remediationEnabled` (default `false`). Toggle it
-from settings (`RemediationSettings`), which calls `PATCH /api/company`
+with **Enable remediation** in the **Remediation** tab of the Data Sources page
+(`RemediationPanel`), which calls `PATCH /api/company`
 (`remediationEnabled`). While disabled, the remediation endpoint returns `403`.
 
 ## Capabilities by provider
@@ -55,5 +56,5 @@ action; if none does, it returns `400`.
 
 Every attempt is recorded append-only in `RemediationAction` (action, status
 `SUCCESS`/`FAILED`, target, optional detail, who performed it), regardless of
-outcome. The settings panel shows the most recent actions. See
+outcome. That tab also lists the most recent actions. See
 [[Database Schema]] and [[Roles and Permissions]].

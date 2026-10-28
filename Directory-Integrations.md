@@ -64,7 +64,14 @@ Returns `{ synced }`.
 
 ## Managing connections
 
-Connections are managed via the **Data Sources** page and these endpoints:
+Connections are managed via the **Data Sources** page. It shows search and
+filters, then one tile per directory type with its logo and status (Active, Sync
+error, Pending test, Not connected). A tile opens a side panel with that type's
+connections (Sync now, delete), a Connect button that opens the connection form
+for that type, and the setup guide. Under the grid, **Automation & export** has one tab each for remediation, the
+SIEM pull feed and SIEM push delivery, with what it does and its settings.
+
+The page relies on these endpoints:
 
 | Endpoint | Action |
 | --- | --- |

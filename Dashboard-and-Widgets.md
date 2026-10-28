@@ -34,7 +34,7 @@ Twenty widgets ship in the registry; eight are visible by default.
 | `department-risk` | Department Exposure | employees | visible |
 | `alerts-feed` | Recent Alerts | alerts | visible |
 | `top-risky-employees` | Top Employees at Risk | employees | visible |
-| `risk-gauge` | Risk Score | overview | hidden |
+| `risk-gauge` | Company risk | overview | hidden |
 | `alert-status-breakdown` | Alert Status | alerts | hidden |
 | `employee-exposure` | Employee Exposure | employees | hidden |
 | `alerts-by-month` | Alerts by Month | trends | hidden |
@@ -60,6 +60,9 @@ source in a widget's settings narrows that widget to the provider's records.
 
 ## Layout and persistence
 
+- Below 768 px of width the grid stacks every widget in one column, in reading
+  order (`stackLayout`), and dragging and resizing are off so a phone never
+  saves its one-column layout.
 - The grid is rendered by `DashboardCanvas` using `react-grid-layout`, with
   drag-and-drop powered by dnd-kit.
 - Live state flows through two React contexts: `DashboardConfigContext` (the
@@ -118,4 +121,5 @@ score         = min(round(exposure + alert + recency), 100)
 ```
 
 `getRiskLevel(score)` buckets it: 76+ Critical, 51-75 High, 26-50 Medium,
-0-25 Low.
+0-25 Low. The UI calls it **Company risk** so it is not read as an employee's
+own level: the two scores use different formulas (see [[Risk Scoring]]).

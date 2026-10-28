@@ -34,15 +34,17 @@ collectors (Splunk HEC, Microsoft Sentinel, generic).
 - Rate limited to 60 requests per company per minute, and capped at 1000 alerts
   per response for a bounded payload.
 
-Configure the token via `PATCH /api/company` (`siemToken`); only `siemTokenHint`
-is shown in settings.
+Configure the token via `PATCH /api/company` (`siemToken`); in the app, use
+**Generate token** in the **SIEM pull feed** tab of the Data Sources page, which
+also shows the feed endpoint. Only `siemTokenHint` is shown afterwards.
 
 ## Push delivery
 
 `runDueSiemPush` (invoked from the cron endpoint) POSTs each company's new alerts
 to its configured HTTPS collector:
 
-- Targets are configured via `PATCH /api/company` (`siemPush`): an encrypted URL
+- Targets are configured via `PATCH /api/company` (`siemPush`), or with
+  **Save collector** in the **SIEM push delivery** tab of the Data Sources page: an encrypted URL
   (`siemPushUrlEnc` / `siemPushHint`) and a format (`siemPushFormat`).
 - A watermark (`siemPushSince`) advances only after a successful POST, so a
   failed delivery is retried on the next tick with no gaps and no duplicates.
