@@ -120,6 +120,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 | **CodeQL** (`codeql.yml`) | push + PR | static analysis |
 | **Docker image** (`docker-publish.yml`) | `vX.Y.Z` tag, or manual for `edge` | waits for approval (`dockerhub` environment), then build, Trivy scan, push to Docker Hub with an SBOM attestation, and a check that the pushed layers are the scanned ones |
 | **Image scan** (`image-scan.yml`) | daily, manual, or a PR that edits it | Trivy scan of the published `latest` image: findings go to the Security tab, and a fixable HIGH or CRITICAL fails the run |
+| **Cache cleanup** (`cache-cleanup.yml`) | after each CI run on `main` or `develop`, daily, manual, or a PR that edits it | `scripts/cache-prune.sh`: deletes the Actions caches of closed pull requests and keeps only the newest key of each cache family per branch, so the repository stays under its 10 GB cache quota (`DRY_RUN=1` lists without deleting) |
 
 The `ci` job is the aggregate status check; it is green only when quality,
 build, integration and e2e all pass. The `protect-main-develop` ruleset requires it
