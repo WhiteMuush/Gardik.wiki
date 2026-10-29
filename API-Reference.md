@@ -26,6 +26,11 @@ action). In the tables below, the **Requires** column is one of:
 | `/api/sso/resolve` | POST | public | Given a typed email, report whether that company has a verified SSO provider. Runs before sign-in, so there is no session yet. |
 | `/api/invitations/accept` | POST | public | Accept an invitation. The single-use token in the body is the authorization; the invitee has no account yet. |
 | `/api/account/password` | POST | public | Change your own password. Checks the session directly, because a user under a forced rotation is refused everywhere else and this is the one call that must still go through. Re-verifies the current password. |
+| `/api/account/profile` | PATCH | session + step-up | Change your own display name (1 to 100 characters). |
+| `/api/account/sessions/[id]` | DELETE | session + step-up | Sign out one of your own sessions; 404 for anybody else's, 400 for the current one. |
+| `/api/account/sessions/revoke-others` | POST | session + step-up | Sign out every session but the current one. |
+| `/api/account/preferences` | PATCH | session | Save one or more of your [[Settings]]. Unknown values are refused, and a home page must be one your role can open. |
+| `/api/account/views/[page]` | PUT, DELETE | session | Save or reset your default view of `employees` or `alerts`; 404 for any other page. |
 
 Sessions are issued by Better Auth. `src/proxy.ts` protects every route
 except `api/auth`, static assets and `/login`. See [[Authentication]].

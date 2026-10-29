@@ -28,6 +28,7 @@
 
 **Identity and access**
 - [[Authentication]]
+- [[Settings]]
 - [[Roles and Permissions]]
 - [[Audit Log]]
 

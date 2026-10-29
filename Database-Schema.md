@@ -28,6 +28,7 @@ erDiagram
   User ||--o{ StepUpGrant : earns
   User ||--o| DashboardConfig : owns
   User ||--o{ DashboardPreset : authors
+  User ||--o| UserPreference : chooses
   Employee ||--o{ BreachRecord : has
   Employee ||--o{ Alert : triggers
   Employee ||--o{ ScanCheck : records
@@ -166,6 +167,12 @@ A recurring report emailed to recipients. `frequency` (`ScheduleFrequency`),
 Per-user live layout (`DashboardConfig`, one per user) and saved presets
 (`DashboardPreset`, `scope` `PERSONAL` or `COMPANY`). Both store `layout` and
 `widgets` as JSON.
+
+### UserPreference
+One row per user who changed a [[Settings]] value, keyed on `userId`: `theme`,
+`accent`, `textSize`, `motion`, `colorblind`, `readableFont`, `timeZone`,
+`homePage`, and `views` (JSON, the saved filters of Employees and Alerts).
+Values are plain strings checked by `src/lib/preferences/`, not enums.
 
 ## Enums
 
