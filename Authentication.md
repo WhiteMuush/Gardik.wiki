@@ -162,10 +162,14 @@ An administrator can force a rotation with
 everywhere except `POST /api/account/password`, which re-verifies the current
 password before writing the new one.
 
-- **Changing a password is not self-service.** That endpoint only works under a
-  rotation an administrator required, and the rule is enforced on the server,
-  since any HTTP client can call the route. Every other session dies with the
-  old password, while the caller's own session survives.
+- **Self-service changes need two-factor.** Outside a forced rotation, the
+  endpoint only accepts a change from a user with 2FA enabled and a valid
+  step-up, enforced on the server since any HTTP client can call the route.
+  Step-up accepts the password alone, so without 2FA a thief holding the
+  password could change it and lock the owner out; those accounts keep the
+  administrator path. Every other session dies with the old password, while the
+  caller's own session survives. Every change is audited as
+  `user.password.change`, with the reason (`rotation` or `self_service`).
 - **Requiring a rotation drops the user's sessions** in the same transaction, so
   the flag is always seen and an intruder's session is cut off. An SSO-only
   account has no password, so it cannot be flagged.
@@ -177,6 +181,21 @@ password before writing the new one.
   requires a step-up, and is refused when the company's sign-in policy forbids
   passwords. Without a mail provider the link is returned to the administrator,
   which production refuses: a deployment must configure email.
+
+## My account
+
+`/security` gathers what a user manages alone: display name, password, two-factor,
+passkeys and active sessions. It opens behind a step-up card centered on screen,
+and every change re-checks the grant on the server; when it expires mid-page,
+the page asks again and replays the request, so nothing typed is lost.
+
+- **Sessions** show the browser and system read from the user agent, the IP
+  Better Auth recorded, and when the session started and was last refreshed. A
+  user can sign out one session or all the others; another user's session id
+  answers 404. Tokens never leave the server.
+- **Company settings** (auth policy, SSO) stay on the same page for the
+  permissions that may read them, under their own heading.
+- **Everything is audited**: see [[Audit Log]].
 
 ## The first administrator
 

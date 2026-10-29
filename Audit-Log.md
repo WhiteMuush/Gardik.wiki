@@ -18,6 +18,13 @@ Actions are a closed vocabulary, defined in `src/lib/rbac/audit.ts`:
 | `user.invite` | An invitation is issued |
 | `user.invite.accept` | An invitee completes signup |
 | `user.password.rotation_required` | An administrator forces a password change |
+| `user.password.change` | A password is changed, after a forced rotation or self-service (`after.reason`) |
+| `user.profile.update` | A user changes their display name |
+| `user.session.revoke` | A user signs out one of their sessions, or all the others (`after.scope`) |
+| `user.2fa.enable` | A user turns on two-factor authentication |
+| `user.2fa.disable` | Two-factor authentication is turned off |
+| `user.passkey.add` | A user registers a passkey |
+| `user.passkey.remove` | A user deletes a passkey |
 | `sso.provider.create` | An identity provider is enrolled |
 | `sso.provider.update` | Provider configuration changes |
 | `sso.provider.delete` | A provider is removed |
@@ -35,7 +42,7 @@ IP:
 | `action` | One of the actions above |
 | `targetType` / `targetId` | What was acted on |
 | `before` / `after` | JSON snapshots of the state on each side |
-| `ip` | Source address of the request |
+| `ip` | For account events, the address Better Auth recorded on the actor's session; empty for the other actions |
 | `createdAt` | Timestamp, indexed for reverse-chronological reads |
 
 `before` and `after` are stored as snapshots rather than as references, so a
