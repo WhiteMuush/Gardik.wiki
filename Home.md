@@ -68,4 +68,4 @@ Identity provider  ->  Employee directory  ->  Breach scan  ->  Alerts + Dashboa
 - Repository: <https://github.com/WhiteMuush/Gardik>
 - Live demo (read only, no signup): <https://gardik.melvinpetit.com>
 - Issues: <https://github.com/WhiteMuush/Gardik/issues>
-- License: source-available (no resale of the software), see the repo `LICENSE`
+- License: open source under the GNU AGPL-3.0, see the repo `LICENSE` and `NOTICE`
